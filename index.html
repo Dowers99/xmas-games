@@ -112,20 +112,35 @@ const DECKV = 2; /* bump to reset every device's used-card counter */
 const ptr = g => L.get('ptr.' + g + '.v' + DECKV, 0);
 function setPtr(g, v) {
   L.set('ptr.' + g + '.v' + DECKV, v);
-  if (db) { try { db.doc('used/' + g + '-v' + DECKV).set({ ptr: v, at: now() }).catch(() => {}); } catch (e) {} }
+  if (db) { try { db.doc('used/' + g + '-v' + DECKV).set({ ptr: v, used: L.get(usedKey(g), []), at: now() }).catch(() => {}); } catch (e) {} }
 }
 async function syncPtr(g) {
   if (!db) return;
   try {
     const snap = await db.doc('used/' + g + '-v' + DECKV).get();
-    if (snap.exists) { const v = snap.data().ptr | 0; if (v > ptr(g)) L.set('ptr.' + g + '.v' + DECKV, v); }
+    if (snap.exists) {
+      const d = snap.data(), v = d.ptr | 0;
+      if (v > ptr(g)) { L.set('ptr.' + g + '.v' + DECKV, v); if (Array.isArray(d.used)) L.set(usedKey(g), d.used.filter(x => Number.isInteger(x))); }
+    }
   } catch (e) {}
 }
+/* cards are dealt at random from the ones this device hasn't used yet; a reset (or running out) starts afresh.
+   devices that dealt in the old fixed order before this existed count those first cards as used */
+const usedKey = g => 'used.' + g + '.v' + DECKV;
+function usedList(g) {
+  let u = L.get(usedKey(g), null);
+  if (!Array.isArray(u)) { const p = Math.min(ptr(g), DATA[g] ? DATA[g].length : 0); u = [...Array(p).keys()]; L.set(usedKey(g), u); }
+  return u;
+}
 function drawCard(g) {
-  const deck = DATA[g]; let p = ptr(g);
-  if (p >= deck.length) { p = 0; S.wrapped = true; }
-  setPtr(g, p + 1);
-  return { id: deck[p].id, n: p };
+  const deck = DATA[g]; let u = usedList(g);
+  const seen = new Set(u);
+  let free = []; for (let i = 0; i < deck.length; i++) if (!seen.has(i)) free.push(i);
+  if (!free.length) { u = []; free = [...Array(deck.length).keys()]; S.wrapped = true; }
+  const idx = free[Math.floor(Math.random() * free.length)];
+  u.push(idx); L.set(usedKey(g), u);
+  setPtr(g, u.length);
+  return { id: deck[idx].id, n: idx };
 }
 
 /* ---------- dingbat renderer ---------- */
@@ -191,7 +206,7 @@ function myRoom() {
 function stageText() {
   const rc = esc(WEB.room || '');
   switch (WEB.stage) {
-    case 'unsupported': return '<b>This browser can’t link up live.</b> Many TV browsers can’t. Open the game on a phone, tablet or laptop instead and put it on the TV, or use the backup code below.';
+    case 'unsupported': return '<b>This browser can’t link up live.</b> Many TV browsers can’t. Open the game on a phone, tablet or laptop instead and put it on the TV.';
     case 'service': return 'Connecting to the game service…';
     case 'service-down': return 'Can’t reach the game service. Check this device is online. Trying again…';
     case 'linking': return 'Found the service. Linking to room ' + rc + '…';
@@ -686,13 +701,13 @@ addEventListener('resize', () => fitDings());
 
 function homeHTML() {
   const sample = { rows: [[{ t: 'SK' }, { t: 'PIE', c: 'red' }, { t: 'Y' }]] };
-  return '<header class="hero"><h1>Christmas party games</h1><p>' + (isWeb() ? 'Three games for a houseful. One device runs the game, and everyone else opens this page, taps Join a game and types the room code.' : 'Three games for a houseful. One device runs the game. Anything signed in to your Claude account can follow live, and anyone else can follow with a backup code.') + '</p></header>' +
+  return '<header class="hero"><h1>Christmas party games</h1><p>' + (isWeb() ? 'Three games for a houseful. One device runs the game, and everyone else opens this page, taps Join a game and types the room code.' : 'Three games for a houseful. One device runs the game, and anything signed in to your Claude account can follow live.') + '</p></header>' +
     '<div class="games">' +
     '<button class="gcard gc-gob" data-go="gob"><span class="gart">Ooh Won Stew Beer Mill Yen Air</span><h2>Gobbledegook</h2><p>' + GAMES.gob.blurb + '</p></button>' +
     '<button class="gcard gc-ding" data-go="ding"><span class="gart ding-art">' + dingHTML(sample.rows) + '</span><h2>Dingbats</h2><p>' + GAMES.ding.blurb + '</p></button>' +
     '<button class="gcard gc-wall" data-go="wall"><span class="gart wall-art">' + Array.from({ length: 16 }, (_, i) => '<i class="' + (i < 4 ? 'g0' : i < 8 ? 'g1' : '') + '"></i>').join('') + '</span><h2>Connecting Wall</h2><p>' + GAMES.wall.blurb + '</p></button>' +
     '</div>' +
-    '<div class="joinbar"><div><h3>Joining from another phone or the telly?</h3><p class="mute">Follow the game that’s running, or type the backup code shown on the host’s screen.</p></div><button class="gold big" data-nav="join">Join a game</button></div>' +
+    '<div class="joinbar"><div><h3>Joining from another phone or the telly?</h3><p class="mute">Follow the game that’s running on another device.</p></div><button class="gold big" data-nav="join">Join a game</button></div>' +
     '<p class="mute small foot">Used cards are remembered on the device running the game, so you won’t see repeats when you start again. <button class="linkbtn" data-nav="reset">Reset used cards</button></p>';
 }
 
@@ -719,7 +734,7 @@ function setupHTML() {
     '<label class="row chk"><span>This screen is on show to everyone, so hide answers until revealed</span><input type="checkbox" id="hide" data-set="hide"' + (settings.hide ? ' checked' : '') + '></label>' +
     (isWeb()
       ? '<div class="roombox"><p>Everyone else opens this page, taps <b>Join a game</b> and types room code <b class="rc">' + esc(myRoom().code) + '</b>.</p><p class="small">Remote PIN <b class="rc">' + esc(myRoom().pin) + '</b>, for your phone only, so keep it to yourself.</p></div>'
-      : '<p class="mute small">Want answers on your phone and the clues on the telly? Start here on the telly or iPad with this ticked, then on your phone tap Join a game and choose Remote. Anyone else’s phone can follow with the backup code.</p>') +
+      : '<p class="mute small">Want answers on your phone and the clues on the telly? Start here on the telly or iPad with this ticked, then on your phone tap Join a game and choose Remote.</p>') +
     '<p class="mute small">' + (left ? left + ' fresh ' + (isWall ? 'walls' : 'cards') + ' left' : '') + '</p></section>' +
     '<details class="panel howto"><summary>How to play</summary><ul>' + (HOWTO[g + '-' + mode] || []).map(x => '<li>' + x + '</li>').join('') + '</ul></details>' +
     (isWeb() ? '<button class="gold big w100" data-nav="lobby">Open lobby</button><p class="center small"><button class="linkbtn" data-nav="start">or start straight away</button></p>' : '<button class="gold big w100" data-nav="start">Start ' + G.name + '</button>') +
@@ -728,8 +743,6 @@ function setupHTML() {
 
 function joinHTML() {
   const teams = S && S.teams ? '<div class="seg">' + S.teams.map((t, i) => '<button data-myteam="' + i + '" aria-pressed="' + (myTeam === i) + '">' + esc(t.name) + '</button>').join('') + '</div>' : '';
-  const code = '<section class="panel stack"><h3>Backup code</h3><p class="mute">Type the code shown on the host’s screen (like G12), then tap Next whenever the host moves on.</p>' +
-    '<div class="row"><input id="codein" class="codein" maxlength="5" placeholder="G12" autocomplete="off" autocapitalize="characters"><button class="gold" data-nav="code">Go</button></div></section>';
   const live = '<section class="panel stack"><h3>Follow live</h3><p class="mute">Mirrors the clue, timer and scores from the device running the game. Works on any device signed in to the host’s Claude account.</p>' +
     '<div class="opts"><button class="opt" data-join="screen"><b>Player or big screen</b><small>Clues, timer and scores. No answers.</small></button><button class="opt" data-join="remote"><b>Remote with answers</b><small>For whoever’s judging. Can also tap Got it, Pass and Next.</small></button></div>' + teams + '</section>';
   const web = '<section class="panel stack"><h3>Follow live</h3><p class="mute">Type the room code shown at the top of the host’s screen.</p>' +
@@ -737,10 +750,10 @@ function joinHTML() {
     '<label class="row fld"><span>Room code</span><input id="roomin" class="codein" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" value="' + esc(L.get('lastroom', '') || '') + '"></label>' +
     '<label class="row fld"><span>Remote PIN<small class="mute"> host’s phone only</small></span><input id="pinin" class="codein" maxlength="4" inputmode="numeric" placeholder="1234" autocomplete="off"></label>' +
     '<div class="opts"><button class="opt hot" data-wjoin="team"><b>Our team’s phone</b><small>One per team. You’ll judge the other team’s turns, with the answers on your screen.</small></button><button class="opt" data-wjoin="screen"><b>Just watch</b><small>Clues, timer and scores. No answers.</small></button><button class="opt" data-wjoin="remote"><b>Remote with answers</b><small>For the host’s own phone. Needs the PIN from the host’s setup screen.</small></button></div>' + teams + '</section>';
-  const body = isWeb() ? web + code
+  const body = isWeb() ? web
     : liveState === 'none'
-    ? '<p class="warn">This device can’t follow live: that needs the host’s Claude login. Use the backup code below instead.</p>' + code
-    : live + code;
+    ? '<p class="warn">This device can’t follow live: that needs the host’s Claude login.</p>'
+    : live;
   return '<div class="bar"><button class="ghost" data-nav="home">Back</button><h1>Join a game</h1>' + liveBadge() + '</div><div class="setup">' + body + '</div>';
 }
 
@@ -755,7 +768,7 @@ function playHTML() {
   const picker = team ? '<section class="panel stack picker"><h3>' + (S.teams[myTeam] ? 'You’re ' + esc(S.teams[myTeam].name) : 'Which team are you?') + '</h3><div class="seg">' + S.teams.map((t, i) => '<button data-myteam="' + i + '" aria-pressed="' + (myTeam === i) + '" style="--tc:' + TEAMCOL[i] + '">' + esc(t.name) + '</button>').join('') + '</div></section>' : '';
   const mt = myT();
   const mine = (team || host) && mt != null && S.teams[mt] ? '<span class="pill mine" style="--tc:' + TEAMCOL[mt] + '"><i></i>' + esc(S.teams[mt].name) + (teamMode() && S.phase !== 'lobby' ? (playing ? ' · playing' : judging ? ' · judging' : ' · watching') : '') + '</span>' : '';
-  let top = '<div class="bar"><button class="ghost" data-nav="' + (host ? 'quit' : 'home') + '">' + (host ? 'End' : 'Leave') + '</button><h1>' + G.name + (S.mode === 'wall' ? '' : ' · ' + MODES[S.mode].name) + '</h1>' + (role === 'code' ? '' : liveBadge()) + mine + (ctl && (S.paused || (host ? S.endsAt : localEnds > now())) ? '<button class="pill pbtn" data-act="' + (S.paused ? 'resume' : 'pause') + '">' + (S.paused ? '▶ Resume' : '❚❚ Pause') + '</button>' : '') + (host && S.card ? '<span class="pill">Backup code ' + backupCode() + '</span>' : '') + '</div>';
+  let top = '<div class="bar"><button class="ghost" data-nav="' + (host ? 'quit' : 'home') + '">' + (host ? 'End' : 'Leave') + '</button><h1>' + G.name + (S.mode === 'wall' ? '' : ' · ' + MODES[S.mode].name) + '</h1>' + (role === 'code' ? '' : liveBadge()) + mine + (ctl && (S.paused || (host ? S.endsAt : localEnds > now())) ? '<button class="pill pbtn" data-act="' + (S.paused ? 'resume' : 'pause') + '">' + (S.paused ? '▶ Resume' : '❚❚ Pause') + '</button>' : '') + '' + '</div>';
   const tc = S.teams[S.turn];
   let body = '';
   const turnTitle = '<div class="turnt" style="--tc:' + TEAMCOL[S.turn] + '"><i></i>' + esc(tc.name) + '</div>';
@@ -843,7 +856,7 @@ function playHTML() {
   const scores = (S.phase === 'over' || S.phase === 'lobby' || role === 'code' || (role === 'team' && !S.teams[myTeam])) ? '' : teamChips(S.mode === 'shout' || S.mode === 'potato' ? -1 : S.turn);
   let foot = '';
   if (S.wrapped && host) foot += '<p class="mute small center">You’ve been through every card once, so it has started from the top again.</p>';
-  if (role === 'code') foot += '<div class="acts"><button class="big" data-nav="cprev">Back ' + (S.game === 'wall' ? 'a wall' : 'a card') + '</button><button class="gold big" data-nav="cnext">Next ' + (S.game === 'wall' ? 'wall' : 'card') + '</button></div><p class="mute small center">Backup code mode: tap Next when the host does. Now on ' + GAMES[S.game].letter + (code.i + 1) + '</p>';
+  if (role === 'code') foot += '<div class="codebar"><span>Next code from the host’s screen</span><input id="codein" class="codein" maxlength="5" placeholder="' + GAMES[S.game].letter + '12" autocomplete="off" autocapitalize="characters"><button class="gold" data-nav="code">Go</button></div>';
   if (team && S.teams[myTeam] && (S.phase === 'ready' || S.phase === 'between' || S.phase === 'over')) foot += '<details class="mt center small"><summary class="mute">Wrong team?</summary>' + picker + '</details>';
   if (role === 'screen' && S.teams) foot += '<div class="mt"><p class="mute small center">Tap your team to highlight it</p><div class="seg center">' + S.teams.map((t, i) => '<button data-myteam="' + i + '" aria-pressed="' + (myTeam === i) + '">' + esc(t.name) + '</button>').join('') + '</div></div>';
   if (S.paused) body = '<div class="pausedv"><h2 class="hl">❚❚ Paused</h2><p>' + (S.pauseLeft ? Math.ceil(S.pauseLeft / 1000) + ' seconds left on the clock.' : '') + '</p>' +
@@ -852,7 +865,7 @@ function playHTML() {
 }
 function waitingHTML() {
   return '<div class="bar"><button class="ghost" data-nav="home">Leave</button><h1>Waiting for the game</h1>' + liveBadge() + '</div>' +
-    '<div class="ready"><h2 class="hl">Waiting…</h2><p>' + (liveState === 'none' ? 'Live linking isn’t available on this device. Go back and use the backup code from the host’s screen.' : WEB.kind === 'guest' ? stageText() : 'Once the host starts a game, it’ll appear here by itself.') + '</p><button class="big" data-nav="join">Use a backup code instead</button></div>';
+    '<div class="ready"><h2 class="hl">Waiting…</h2><p>' + (liveState === 'none' ? 'Live linking isn’t available on this device.' : WEB.kind === 'guest' ? stageText() : 'Once the host starts a game, it’ll appear here by itself.') + '</p><button class="big" data-nav="join">Back to Join</button></div>';
 }
 
 /* ---------- hold to peek ---------- */
@@ -911,7 +924,7 @@ document.addEventListener('click', async e => {
     role = 'host'; newGame(); view = 'play'; render(); broadcast(); window.scrollTo(0, 0);
   }
   else if (nav === 'quit') { if (role === 'host' && S) { S.phase = 'over'; broadcast(); } role = null; S = null; view = 'home'; render(); }
-  else if (nav === 'reset') { Object.keys(GAMES).forEach(g => setPtr(g, 0)); t.textContent = 'Done, all cards are fresh again'; }
+  else if (nav === 'reset') { Object.keys(GAMES).forEach(g => { L.set(usedKey(g), []); setPtr(g, 0); }); t.textContent = 'Done: all cards are fresh again, and they come up in a random order'; }
   else if (nav === 'code') {
     const v = ($('codein').value || '').trim().toUpperCase(); const m = v.match(/^([GDW])\s*(\d+)$/);
     if (!m) { $('codein').value = ''; $('codein').placeholder = 'Try G12'; return; }
@@ -1091,6 +1104,7 @@ window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.
 .tbtn.hot{outline:4px solid var(--gold);outline-offset:2px}
 .opt.hot{border:2px solid var(--gold)}
 .picker .seg button{border-left:6px solid var(--tc)}
+.codebar{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}.codebar span{font-weight:600}.codebar .codein{width:120px}
 .roombox{background:rgba(243,193,75,.12);border:1px solid rgba(243,193,75,.45);border-radius:14px;padding:12px 14px;display:grid;gap:6px}
 .fld{justify-content:space-between;align-items:center;gap:10px;flex-wrap:nowrap}.fld>span{font-weight:600;display:grid}.fld>span small{font-weight:400}.fld input{flex:none;width:150px}
 .rcp{font:800 1.35em/1 Rubik,sans-serif;letter-spacing:.08em;color:var(--gold);margin-left:4px}

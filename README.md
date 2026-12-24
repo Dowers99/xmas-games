@@ -12,10 +12,9 @@ Gobbledegook, Dingbats and Connecting Wall for a houseful, playable in a browser
    - **Gobbledegook and Dingbats, Team turns:** the playing team reads the clue. The next team’s phone shows the answer and taps Got it or Pass, and handles steals.
    - **Shout it out:** every team phone gets a BUZZ button. The telly shows who buzzed first and the host awards the point.
    - **Connecting Wall:** the playing team solves the wall on their phone. The next team’s phone marks their connections.
-4. **Just watch** turns any screen (like the TV’s own browser) into a viewer. **Remote with answers** is for the host’s own phone, using the PIN on the setup screen.
-5. No connection? Use the **backup code** shown on the host’s screen (like G12) and tap Next when the host moves on.
+4. **Just watch** turns any screen (like a laptop or iPad on the TV) into a viewer. **Remote with answers** is for the host’s own phone, using the PIN on the setup screen.
 
-Used cards are remembered on the device running the game, so restarting doesn’t repeat cards. **Reset used cards** is on the home screen.
+Cards come up in a random order and are remembered on the device running the game, so restarting doesn’t repeat them. **Reset used cards** on the home screen starts afresh, in a new random order.
 
 ## Notes
 - Phones link through the free public PeerJS service (peerjs.com). If it's down, use the backup codes.
