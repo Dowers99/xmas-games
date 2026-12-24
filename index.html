@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Christmas party games</title>
+<meta name="claude:search" content="Three British family party games for Christmas: Gobbledegook, where teams read nonsense words aloud until they hear the real phrase; Dingbats word pictures; and a Connecting Wall of 16 clues to sort into four groups. One phone runs the game while a TV, iPad or other phones follow live, with teams, timers and scores. Deep cranberry and gold design with big cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#7c1329;--deep:#560d1d;--ink:#fff;--mute:#f2c6cf;--card:#fff7ee;--cink:#241417;--gold:#f3c14b;--line:rgba(255,255,255,.16);--t0:#f3c14b;--t1:#5cc8d4;--t2:#c9a2f5;--t3:#ff9466}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.f{font-family:Rubik,system-ui,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:14px;padding:10px 18px;font-weight:600;cursor:pointer;background:rgba(255,255,255,.12);touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#app{max-width:1240px;margin:0 auto;padding:16px 16px 48px;min-height:100%}
+.bar{display:flex;align-items:center;gap:10px;margin:0 auto 16px;flex-wrap:wrap;max-width:1180px}
+.v-setup .bar,.v-join .bar{max-width:760px}
+.bar h1{font-size:20px;font-weight:800;flex:1 1 160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .pill{flex:none}
+.ghost{background:transparent;border:2px solid var(--line);min-height:40px;padding:6px 14px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.18)}
+.dot{width:8px;height:8px;border-radius:50%;background:#999}
+.dot.on{background:#7ee08a}.dot.wait{background:var(--gold)}
+.gold{background:var(--gold);color:var(--cink)}
+.big{font-size:19px;min-height:58px;border-radius:16px}
+.w100{width:100%}
+.mute{color:var(--mute)}
+.small{font-size:13px}
+.panel{background:var(--deep);border-radius:22px;padding:18px}
+.stack{display:grid;gap:12px}
+</style>
+<div id="app"><p class="mute">Loading the games…</p></div>
+
+<script src="peerjs.min.js"></script>
+<script type="application/json" id="data-gob">[{"g":"Must Are Mined","a":"Mastermind","cat":"Telly","id":"g1"},{"g":"Well Sherry Bit","a":"Welsh rarebit","cat":"Food","id":"g2"},{"g":"Frost Tea Thus No Man","a":"Frosty the Snowman","cat":"Christmas","id":"g3"},{"g":"Kris Dull Pal Us","a":"Crystal Palace","cat":"Sport","id":"g4"},{"g":"Wore Tall Ooh Rowed","a":"Waterloo Road","cat":"Telly","id":"g5"},{"g":"Doughnut Pa Nick","a":"Don't panic","cat":"Catchphrases","id":"g6"},{"g":"Safe Fur Array Kneed Hay","a":"Save for a rainy day","cat":"Sayings","id":"g7"},{"g":"Ooh Won Stew Beer Mill Yen Air","a":"Who Wants to Be a Millionaire?","cat":"Telly","id":"g8"},{"g":"Prayer Mere Leak","a":"Premier League","cat":"Sport","id":"g9"},{"g":"Can Airy Were Off","a":"Canary Wharf","cat":"Places","id":"g10"},{"g":"Thick At Swiss Curse","a":"The cat's whiskers","cat":"Sayings","id":"g11"},{"g":"Ab Salute Leaf Abby Loose","a":"Absolutely Fabulous","cat":"Telly","id":"g12"},{"g":"Ed Dove Ah Eels","a":"Head over heels","cat":"Sayings","id":"g13"},{"g":"Inn Than Eye Guard Earn","a":"In the Night Garden","cat":"Telly","id":"g14"},{"g":"Dress Tuck Ill","a":"Dressed to kill","cat":"Sayings","id":"g15"},{"g":"Pick Ah Dill Ease Sir Cuss","a":"Piccadilly Circus","cat":"Places","id":"g16"},{"g":"Jan Two Mar Row","a":"Jam tomorrow","cat":"Sayings","id":"g17"},{"g":"Miss Tub Inn","a":"Mr Benn","cat":"Telly","id":"g18"},{"g":"Train Tub Ridge","a":"Trent Bridge","cat":"Sport","id":"g19"},{"g":"Even Ink Hall","a":"Evening all","cat":"Catchphrases","id":"g20"},{"g":"Lie Fawn Ma's","a":"Life on Mars","cat":"Telly","id":"g21"},{"g":"Hole Dyer Haw Says","a":"Hold your horses","cat":"Sayings","id":"g22"},{"g":"Tear Ian Dune","a":"Terry and June","cat":"Telly","id":"g23"},{"g":"Mare Rip Hop Pins","a":"Mary Poppins","cat":"Films","id":"g24"},{"g":"Lie Curb At Our Tough Hill","a":"Like a bat out of hell","cat":"Sayings","id":"g25"},{"g":"Stow Con Trend","a":"Stoke-on-Trent","cat":"Places","id":"g26"},{"g":"Rue Bob Earned Car Stud","a":"Rhubarb and custard","cat":"Food","id":"g27"},{"g":"Bang Collide Day","a":"Bank holiday","cat":"Everyday","id":"g28"},{"g":"Hock Ross Bunds","a":"Hot cross buns","cat":"Food","id":"g29"},{"g":"Oh Lit Hull Tow Nerve Beth Lee Hem","a":"O Little Town of Bethlehem","cat":"Christmas","id":"g30"},{"g":"Hole Trough Herd","a":"Old Trafford","cat":"Sport","id":"g31"},{"g":"Won Sin Roy Hull Day Vids Sit Tea","a":"Once in Royal David's City","cat":"Christmas","id":"g32"},{"g":"Stick Eat Off Fee Put Ding","a":"Sticky toffee pudding","cat":"Food","id":"g33"},{"g":"Row Stir Key","a":"Roast turkey","cat":"Christmas","id":"g34"},{"g":"Win Suck Hassle","a":"Windsor Castle","cat":"Places","id":"g35"},{"g":"Sell A Bray Shuns","a":"Celebrations","cat":"Christmas","id":"g36"},{"g":"Jump Ian Sleek","a":"Champions League","cat":"Sport","id":"g37"},{"g":"Tay Kinder Bisque It","a":"Taking the biscuit","cat":"Sayings","id":"g38"},{"g":"Gran Bury Source","a":"Cranberry sauce","cat":"Christmas","id":"g39"},{"g":"Clap Ham Come Hun","a":"Clapham Common","cat":"Places","id":"g40"},{"g":"Oak Hum Ollie Fate Fool","a":"O Come, All Ye Faithful","cat":"Christmas","id":"g41"},{"g":"Eased Hen Doors","a":"EastEnders","cat":"Telly","id":"g42"},{"g":"Roy Hull Al But Haul","a":"Royal Albert Hall","cat":"Places","id":"g43"},{"g":"Lan Dove Oh Pan Dug Laurie","a":"Land of Hope and Glory","cat":"Songs","id":"g44"},{"g":"Eat In Pro Checked","a":"Eden Project","cat":"Places","id":"g45"},{"g":"Fly Inn Saw Sirs","a":"Flying saucers","cat":"Food","id":"g46"},{"g":"Thus Spa Rot Is Gnaw Moor","a":"This parrot is no more","cat":"Catchphrases","id":"g47"},{"g":"Thug Rate Is Cape","a":"The Great Escape","cat":"Films","id":"g48"},{"g":"Rye Tars Reign","a":"Right as rain","cat":"Sayings","id":"g49"},{"g":"Stepped Owen Sun","a":"Steptoe and Son","cat":"Telly","id":"g50"},{"g":"Bar Buzz Yawn Curl","a":"Bob's your uncle","cat":"Sayings","id":"g51"},{"g":"Mush Eep Ease","a":"Mushy peas","cat":"Food","id":"g52"},{"g":"Quest Chin Thyme","a":"Question Time","cat":"Telly","id":"g53"},{"g":"Hear Calm Sir Thus Un","a":"Here Comes the Sun","cat":"Songs","id":"g54"},{"g":"Red Bit Wee Nerve Alliance","a":"Read between the lines","cat":"Sayings","id":"g55"},{"g":"Rice Ink Dump","a":"Rising Damp","cat":"Telly","id":"g56"},{"g":"Bay Quell Tat","a":"Bakewell tart","cat":"Food","id":"g57"},{"g":"Pea Key Bligh Indus","a":"Peaky Blinders","cat":"Telly","id":"g58"},{"g":"Bride Inn Peer","a":"Brighton Pier","cat":"Places","id":"g59"},{"g":"Tour Nova Run Ewe Lief","a":"Turn over a new leaf","cat":"Sayings","id":"g60"},{"g":"Thin Beat Wee Nurse","a":"The Inbetweeners","cat":"Telly","id":"g61"},{"g":"Debt Has A Dough Dough","a":"Dead as a dodo","cat":"Sayings","id":"g62"},{"g":"Rude Doll Furred Knows Strain Deer","a":"Rudolph the Red-Nosed Reindeer","cat":"Christmas","id":"g63"},{"g":"Man Chair Stir You Night Aid","a":"Manchester United","cat":"Sport","id":"g64"},{"g":"Bog Gnaw Ridge Is","a":"Bognor Regis","cat":"Places","id":"g65"},{"g":"Gran Dash Null","a":"Grand National","cat":"Sport","id":"g66"},{"g":"Goal Done Bowls","a":"Golden Balls","cat":"Telly","id":"g67"},{"g":"Ruffian Red Dee","a":"Rough and ready","cat":"Sayings","id":"g68"},{"g":"Mirror Ann Duh","a":"Miranda","cat":"Telly","id":"g69"},{"g":"Burr Ming Um","a":"Birmingham","cat":"Places","id":"g70"},{"g":"Bawdy Gourd","a":"Bodyguard","cat":"Telly","id":"g71"},{"g":"She Key Mum Key","a":"Cheeky monkey","cat":"Sayings","id":"g72"},{"g":"Chilled Ten Hum","a":"Cheltenham","cat":"Places","id":"g73"},{"g":"Dare Rim Elk","a":"Dairy Milk","cat":"Food","id":"g74"},{"g":"Nod Ink Ill","a":"Notting Hill","cat":"Films","id":"g75"},{"g":"Soup Ah Mark Kits Weep","a":"Supermarket Sweep","cat":"Telly","id":"g76"},{"g":"Upper Love Mire","a":"Apple of my eye","cat":"Sayings","id":"g77"},{"g":"Crease Massive","a":"Christmas Eve","cat":"Christmas","id":"g78"},{"g":"Dairy Gulls","a":"Derry Girls","cat":"Telly","id":"g79"},{"g":"Button Burke Ache","a":"Battenberg cake","cat":"Food","id":"g80"},{"g":"Heart Put Eight Owe","a":"Hot potato","cat":"Sayings","id":"g81"},{"g":"Ferry Taylor Venue Yawk","a":"Fairytale of New York","cat":"Christmas","id":"g82"},{"g":"Bowl Pack Fig Yaw","a":"Ballpark figure","cat":"Sayings","id":"g83"},{"g":"Toe Dinner Whole","a":"Toad in the hole","cat":"Food","id":"g84"},{"g":"Burke Ing Hamper Lass","a":"Buckingham Palace","cat":"Places","id":"g85"},{"g":"Ewe Knee Fur Sit Tea Shall Lunge","a":"University Challenge","cat":"Telly","id":"g86"},{"g":"Palmer Via Lets","a":"Parma Violets","cat":"Food","id":"g87"},{"g":"Shane Gin Grooms","a":"Changing Rooms","cat":"Telly","id":"g88"},{"g":"Saw Surge Row Earl","a":"Sausage roll","cat":"Food","id":"g89"},{"g":"Ore Luck Reach Is Grey Tans Maul","a":"All Creatures Great and Small","cat":"Telly","id":"g90"},{"g":"Sea Crit Sand Ah","a":"Secret Santa","cat":"Christmas","id":"g91"},{"g":"Hap Peas Laurie","a":"Happy as Larry","cat":"Sayings","id":"g92"},{"g":"Ore Lie Won Tough Ore Kris Ma Sees Ewe","a":"All I Want for Christmas Is You","cat":"Christmas","id":"g93"},{"g":"Grain Jill","a":"Grange Hill","cat":"Telly","id":"g94"},{"g":"Thaw Fool Mourn Tea","a":"The Full Monty","cat":"Films","id":"g95"},{"g":"Ha Peeve Ali","a":"Happy Valley","cat":"Telly","id":"g96"},{"g":"Garry Bawl Dee","a":"Garibaldi","cat":"Food","id":"g97"},{"g":"Car Mound Ear","a":"Calm down, dear","cat":"Catchphrases","id":"g98"},{"g":"Fizz Inch Hips","a":"Fish and chips","cat":"Food","id":"g99"},{"g":"Find Inn Knee Mow","a":"Finding Nemo","cat":"Films","id":"g100"},{"g":"Crumb Pits","a":"Crumpets","cat":"Food","id":"g101"},{"g":"Lime Reach Is","a":"Lyme Regis","cat":"Places","id":"g102"},{"g":"Marry Crease Muss Heavy Rib Oddy","a":"Merry Xmas Everybody","cat":"Christmas","id":"g103"},{"g":"Nye Stew Sea Hue Two Sea Ewan Ice","a":"Nice to see you, to see you nice","cat":"Catchphrases","id":"g104"},{"g":"Wee Witch Ewer Marry Kris Muss","a":"We Wish You a Merry Christmas","cat":"Christmas","id":"g105"},{"g":"Calm You Near Teach Eel","a":"Community Shield","cat":"Sport","id":"g106"},{"g":"Dye Jest If Bis Kit","a":"Digestive biscuit","cat":"Food","id":"g107"},{"g":"Lay Kiss Trick","a":"Lake District","cat":"Places","id":"g108"},{"g":"Caught Urge Buy","a":"Cottage pie","cat":"Food","id":"g109"},{"g":"Pots Muff","a":"Portsmouth","cat":"Places","id":"g110"},{"g":"Mine Thug Up","a":"Mind the gap","cat":"Everyday","id":"g111"},{"g":"Knot Mike Upper Tee","a":"Not my cup of tea","cat":"Sayings","id":"g112"},{"g":"Wall Thumb Stow","a":"Walthamstow","cat":"Places","id":"g113"},{"g":"Opener Lowers","a":"Open All Hours","cat":"Telly","id":"g114"},{"g":"Sit Inner Nerve Offence","a":"Sitting on the fence","cat":"Sayings","id":"g115"},{"g":"Fore Wed Ing Sunday Few Null","a":"Four Weddings and a Funeral","cat":"Films","id":"g116"},{"g":"Guard Nurse Whirled","a":"Gardeners' World","cat":"Telly","id":"g117"},{"g":"Brie Fin Cow Inter","a":"Brief Encounter","cat":"Films","id":"g118"},{"g":"Dote Hell Imp Ike","a":"Don't tell him, Pike!","cat":"Catchphrases","id":"g119"},{"g":"Bill Ear Ellie Ought","a":"Billy Elliot","cat":"Films","id":"g120"},{"g":"Coo Lazar Cue Come Bah","a":"Cool as a cucumber","cat":"Sayings","id":"g121"},{"g":"Thaw Whizz Herd Dove Oz","a":"The Wizard of Oz","cat":"Films","id":"g122"},{"g":"Nought Owing Gout","a":"Not Going Out","cat":"Telly","id":"g123"},{"g":"Bray Kale Egg","a":"Break a leg","cat":"Sayings","id":"g124"},{"g":"Inns Pecked Ah Moss","a":"Inspector Morse","cat":"Telly","id":"g125"},{"g":"Dan Sink Win","a":"Dancing Queen","cat":"Songs","id":"g126"},{"g":"Putter Saw Kin It","a":"Put a sock in it","cat":"Sayings","id":"g127"},{"g":"Jaw Rash Hick Pack","a":"Jurassic Park","cat":"Films","id":"g128"},{"g":"Us Turn Fill Ah","a":"Aston Villa","cat":"Sport","id":"g129"},{"g":"Peat Up Ann","a":"Peter Pan","cat":"Films","id":"g130"},{"g":"Mat Shove Thud Hay","a":"Match of the Day","cat":"Telly","id":"g131"},{"g":"Kill Ark Wean","a":"Killer Queen","cat":"Songs","id":"g132"},{"g":"Mast Ash Eff","a":"MasterChef","cat":"Telly","id":"g133"},{"g":"Ska Burr Owe","a":"Scarborough","cat":"Places","id":"g134"},{"g":"Dee Learn Ode Eel","a":"Deal or No Deal","cat":"Telly","id":"g135"},{"g":"Lit Hull Dunk Key","a":"Little Donkey","cat":"Christmas","id":"g136"},{"g":"Bye Tough Bull It","a":"Bite the bullet","cat":"Sayings","id":"g137"},{"g":"Hoe Tell Cally Phone Ya","a":"Hotel California","cat":"Songs","id":"g138"},{"g":"Pen If Ore Yaw Forts","a":"A penny for your thoughts","cat":"Sayings","id":"g139"},{"g":"Bag Tooth Ah Fuchsia","a":"Back to the Future","cat":"Films","id":"g140"},{"g":"Yawk Shed Ails","a":"Yorkshire Dales","cat":"Places","id":"g141"},{"g":"Corner Nay Shins Treat","a":"Coronation Street","cat":"Telly","id":"g142"},{"g":"May Kay Why Earl Thus Earn Shy Nurse","a":"Make hay while the sun shines","cat":"Sayings","id":"g143"},{"g":"Far That Head","a":"Father Ted","cat":"Telly","id":"g144"},{"g":"Kilt Ooh Bird Swiss Once Tone","a":"Kill two birds with one stone","cat":"Sayings","id":"g145"},{"g":"Cash Ill Tea","a":"Casualty","cat":"Telly","id":"g146"},{"g":"Vic Tory Us Punch","a":"Victoria sponge","cat":"Food","id":"g147"},{"g":"Jaw Jan Mill Dread","a":"George and Mildred","cat":"Telly","id":"g148"},{"g":"Wide Crease Muss","a":"White Christmas","cat":"Christmas","id":"g149"},{"g":"Lox Tock Hand Bah Rule","a":"Lock, stock and barrel","cat":"Sayings","id":"g150"},{"g":"Collie Flour Jeez","a":"Cauliflower cheese","cat":"Food","id":"g151"},{"g":"Low Curly Row","a":"Local Hero","cat":"Films","id":"g152"},{"g":"Stare Weight Ooh Haven","a":"Stairway to Heaven","cat":"Songs","id":"g153"},{"g":"Busy Newborn It","a":"Bees in your bonnet","cat":"Sayings","id":"g154"},{"g":"Ah Weigh Inner Main Jar","a":"Away in a Manger","cat":"Christmas","id":"g155"},{"g":"Ka Booth Sail","a":"Car boot sale","cat":"Everyday","id":"g156"},{"g":"Pool Yaw Sock Sup","a":"Pull your socks up","cat":"Sayings","id":"g157"},{"g":"Bow Here Me Earn Wrap Sir Dee","a":"Bohemian Rhapsody","cat":"Songs","id":"g158"},{"g":"Win Tour Won Dull And","a":"Winter Wonderland","cat":"Christmas","id":"g159"},{"g":"Tusk Must Ah","a":"Taskmaster","cat":"Telly","id":"g160"},{"g":"Key Pure Heron","a":"Keep your hair on","cat":"Sayings","id":"g161"},{"g":"Ohm A Loan","a":"Home Alone","cat":"Christmas","id":"g162"},{"g":"Tight Ah Nick","a":"Titanic","cat":"Films","id":"g163"},{"g":"Curve Ant Guard Inn","a":"Covent Garden","cat":"Places","id":"g164"},{"g":"Farm Early For Chance","a":"Family Fortunes","cat":"Telly","id":"g165"},{"g":"Brim Rows Ill","a":"Primrose Hill","cat":"Places","id":"g166"},{"g":"Stem For Dub Ridge","a":"Stamford Bridge","cat":"Sport","id":"g167"},{"g":"Where Stern Soup Arm Air","a":"Weston-super-Mare","cat":"Places","id":"g168"},{"g":"Pry Muss Us Pecked","a":"Prime Suspect","cat":"Telly","id":"g169"},{"g":"Missile Toe Hand Whine","a":"Mistletoe and Wine","cat":"Christmas","id":"g170"},{"g":"Plea Yolk Hard Sprite","a":"Play Your Cards Right","cat":"Telly","id":"g171"},{"g":"Miss Tub Loose Guy","a":"Mr Blue Sky","cat":"Songs","id":"g172"},{"g":"Curio City Kilt Thick At","a":"Curiosity killed the cat","cat":"Sayings","id":"g173"},{"g":"Been Zone Tossed","a":"Beans on toast","cat":"Food","id":"g174"},{"g":"Bye Toff Moor Thane Ewe Kin Choo","a":"Bite off more than you can chew","cat":"Sayings","id":"g175"},{"g":"Tree Cull Tat","a":"Treacle tart","cat":"Food","id":"g176"},{"g":"Madder Sub Ox Of Rogues","a":"Mad as a box of frogs","cat":"Sayings","id":"g177"},{"g":"Totter Numb Hots Purr","a":"Tottenham Hotspur","cat":"Sport","id":"g178"},{"g":"Doughnut Cow Knew Chuck Inns","a":"Don't count your chickens","cat":"Sayings","id":"g179"},{"g":"Rye Spud Ding","a":"Rice pudding","cat":"Food","id":"g180"},{"g":"Cash Frays","a":"Catchphrase","cat":"Telly","id":"g181"},{"g":"Jar Cut Put Eight Owe","a":"Jacket potato","cat":"Food","id":"g182"},{"g":"Kris Musk Ache","a":"Christmas cake","cat":"Christmas","id":"g183"},{"g":"Thug Rate Brit Tish Bay Cough","a":"The Great British Bake Off","cat":"Telly","id":"g184"},{"g":"Stew Pit Buoy","a":"Stupid boy","cat":"Catchphrases","id":"g185"},{"g":"Miss Turbine","a":"Mr Bean","cat":"Telly","id":"g186"},{"g":"Luff Burr Ah","a":"Loughborough","cat":"Places","id":"g187"},{"g":"Fry Dean Eye Tin Ah","a":"Friday Night Dinner","cat":"Telly","id":"g188"},{"g":"Yawk Sure Put Ding","a":"Yorkshire pudding","cat":"Food","id":"g189"},{"g":"Ah Ewe Bee Inn Surfed","a":"Are You Being Served?","cat":"Telly","id":"g190"},{"g":"Head In Burr Cass Hull","a":"Edinburgh Castle","cat":"Places","id":"g191"},{"g":"Philip Arc","a":"Villa Park","cat":"Sport","id":"g192"},{"g":"Prayer Tea Worm Earn","a":"Pretty Woman","cat":"Films","id":"g193"},{"g":"Own Lee Full Sun Door Says","a":"Only Fools and Horses","cat":"Telly","id":"g194"},{"g":"Whim Bull Dun","a":"Wimbledon","cat":"Sport","id":"g195"},{"g":"Won Food Tin Thug Rave","a":"One Foot in the Grave","cat":"Telly","id":"g196"},{"g":"Jacko Fault Raids","a":"Jack of all trades","cat":"Sayings","id":"g197"},{"g":"Lars Tough Thus Hum Ah Whine","a":"Last of the Summer Wine","cat":"Telly","id":"g198"},{"g":"Syrup Son Day","a":"Stir-up Sunday","cat":"Christmas","id":"g199"},{"g":"Glad He Ate Us","a":"Gladiators","cat":"Telly","id":"g200"},{"g":"Gong For Rubber Ton","a":"Gone for a Burton","cat":"Sayings","id":"g201"},{"g":"Brew Curse Eyed","a":"Brookside","cat":"Telly","id":"g202"},{"g":"Thaw Lie Inking","a":"The Lion King","cat":"Films","id":"g203"},{"g":"Could Nice Wheat Hart","a":"Goodnight Sweetheart","cat":"Telly","id":"g204"},{"g":"Rue Brit Tanya","a":"Rule, Britannia!","cat":"Songs","id":"g205"},{"g":"Paw Cup Eye","a":"Pork pie","cat":"Food","id":"g206"},{"g":"Owt Numb Bud","a":"Outnumbered","cat":"Telly","id":"g207"},{"g":"Lem Arm Ah Rang Pi","a":"Lemon meringue pie","cat":"Food","id":"g208"},{"g":"Telly Tub Bees","a":"Teletubbies","cat":"Telly","id":"g209"},{"g":"Chalk Curb Lock","a":"Chock-a-block","cat":"Sayings","id":"g210"},{"g":"Thaw Oil Farm Lee","a":"The Royle Family","cat":"Telly","id":"g211"},{"g":"Ego New Phase","a":"Egg on your face","cat":"Sayings","id":"g212"},{"g":"Shell Sea Bonn","a":"Chelsea bun","cat":"Food","id":"g213"},{"g":"Liver Pulse Treat","a":"Liverpool Street","cat":"Places","id":"g214"},{"g":"Ark Thor Hair Rolled Range Ell Sting","a":"Hark! The Herald Angels Sing","cat":"Christmas","id":"g215"},{"g":"Tour Kiss Dear Lite","a":"Turkish delight","cat":"Food","id":"g216"},{"g":"Doug Sub Wreck Fist","a":"Dog's breakfast","cat":"Sayings","id":"g217"},{"g":"Cad Berry Korea Meg","a":"Cadbury Creme Egg","cat":"Food","id":"g218"},{"g":"Quince Spa Crane Jazz","a":"Queens Park Rangers","cat":"Sport","id":"g219"},{"g":"Bar Hamburg","a":"Bah humbug","cat":"Christmas","id":"g220"},{"g":"Doughnut Luck Bar Kin Anchor","a":"Don't Look Back in Anger","cat":"Songs","id":"g221"},{"g":"Offer Trawl Lee","a":"Off your trolley","cat":"Sayings","id":"g222"},{"g":"Jeer Rue Sell Um","a":"Jerusalem","cat":"Songs","id":"g223"},{"g":"Key Park Arm And Carrion","a":"Keep calm and carry on","cat":"Sayings","id":"g224"},{"g":"Doughnuts Top Mean Ow","a":"Don't Stop Me Now","cat":"Songs","id":"g225"},{"g":"Fool Ingle Ish Brick Fist","a":"Full English breakfast","cat":"Food","id":"g226"},{"g":"Why Tuck Live Serve Dough For","a":"White Cliffs of Dover","cat":"Places","id":"g227"},{"g":"While Dug Ooh Such Ace","a":"Wild goose chase","cat":"Sayings","id":"g228"},{"g":"It Sir Won Duff Earl Live","a":"It's a Wonderful Life","cat":"Christmas","id":"g229"},{"g":"Less Task Wear","a":"Leicester Square","cat":"Places","id":"g230"},{"g":"Tear Ease Chalk Lit Ore Range","a":"Terry's Chocolate Orange","cat":"Christmas","id":"g231"},{"g":"Vic Tory Ah Stay Shun","a":"Victoria Station","cat":"Places","id":"g232"},{"g":"Sigh Learnt Knight","a":"Silent Night","cat":"Christmas","id":"g233"},{"g":"Mill Turn Keen Sir","a":"Milton Keynes","cat":"Places","id":"g234"},{"g":"Who Law Whoops","a":"Hula Hoops","cat":"Food","id":"g235"},{"g":"Knew Cass Hull Up Pawn Tine","a":"Newcastle upon Tyne","cat":"Places","id":"g236"},{"g":"Chef Filled Wins Day","a":"Sheffield Wednesday","cat":"Sport","id":"g237"},{"g":"Thigh Tea Crowed","a":"The IT Crowd","cat":"Telly","id":"g238"},{"g":"Mar Mummy Ah","a":"Mamma Mia!","cat":"Films","id":"g239"},{"g":"Bet Earl Eight Then Ever","a":"Better late than never","cat":"Sayings","id":"g240"},{"g":"Tao Herb Ridge","a":"Tower Bridge","cat":"Places","id":"g241"},{"g":"Sin Dare Ella","a":"Cinderella","cat":"Films","id":"g242"},{"g":"Ham Us Myth","a":"Hammersmith","cat":"Places","id":"g243"},{"g":"Pewter Cattle On","a":"Put the kettle on","cat":"Everyday","id":"g244"},{"g":"Ivor Thud Tie Gah","a":"Eye of the Tiger","cat":"Songs","id":"g245"},{"g":"Hamster Teeth","a":"Hampstead Heath","cat":"Places","id":"g246"},{"g":"High Horse Ill Fur Line Ing","a":"Hi Ho Silver Lining","cat":"Songs","id":"g247"},{"g":"Core Niche Pass Tea","a":"Cornish pasty","cat":"Food","id":"g248"},{"g":"Goa In Fur Goaled","a":"Going for Gold","cat":"Telly","id":"g249"},{"g":"Chef Herd Spy","a":"Shepherd's pie","cat":"Food","id":"g250"},{"g":"Daz Ah Me","a":"Dad's Army","cat":"Telly","id":"g251"},{"g":"Whom Eight Run","a":"Ooh, Matron!","cat":"Catchphrases","id":"g252"},{"g":"Lie Nerve Due Tea","a":"Line of Duty","cat":"Telly","id":"g253"},{"g":"Squall It Ease Treat","a":"Quality Street","cat":"Christmas","id":"g254"},{"g":"Its Reign Ink At Sun Door Gus","a":"It's raining cats and dogs","cat":"Sayings","id":"g255"},{"g":"Shore Nerve Thud Ed","a":"Shaun of the Dead","cat":"Films","id":"g256"},{"g":"Tube Ease Sin Up Odd","a":"Two peas in a pod","cat":"Sayings","id":"g257"},{"g":"How Serve Thor Rye Sing Son","a":"House of the Rising Sun","cat":"Songs","id":"g258"},{"g":"Hep Psalm Dab Bee","a":"Epsom Derby","cat":"Sport","id":"g259"},{"g":"Wan Abbey","a":"Wannabe","cat":"Songs","id":"g260"},{"g":"Baba Learn Dusk Week","a":"Bubble and squeak","cat":"Food","id":"g261"},{"g":"Thumb Up It Kris Musk Are Hull","a":"The Muppet Christmas Carol","cat":"Christmas","id":"g262"},{"g":"Salt Ann Serves Wing","a":"Sultans of Swing","cat":"Songs","id":"g263"},{"g":"Dew Thane Owe Its Crease Muss","a":"Do They Know It's Christmas?","cat":"Christmas","id":"g264"},{"g":"Coast Bus Does","a":"Ghostbusters","cat":"Films","id":"g265"},{"g":"Soot Shoes Her","a":"Suits you, sir","cat":"Catchphrases","id":"g266"},{"g":"Who Climb Earned Sing Car","a":"Hook, line and sinker","cat":"Sayings","id":"g267"},{"g":"Ear Margin","a":"Imagine","cat":"Songs","id":"g268"},{"g":"Goodies Goaled","a":"Good as gold","cat":"Sayings","id":"g269"},{"g":"Cherry Art Serve Via","a":"Chariots of Fire","cat":"Films","id":"g270"},{"g":"Lead Zoo Nigh Ted","a":"Leeds United","cat":"Sport","id":"g271"},{"g":"Thigh Tally Anne Jab","a":"The Italian Job","cat":"Films","id":"g272"},{"g":"Half Rick Ah","a":"Africa","cat":"Songs","id":"g273"},{"g":"Tilled Earth Sue Dupe Art","a":"Till Death Us Do Part","cat":"Telly","id":"g274"},{"g":"Doughnut Men Shin Though Wore","a":"Don't mention the war","cat":"Catchphrases","id":"g275"},{"g":"Wes Tam Ewe Nigh Ted","a":"West Ham United","cat":"Sport","id":"g276"},{"g":"Wallis Hand Grommet","a":"Wallace and Gromit","cat":"Films","id":"g277"},{"g":"Bourne Two Ran","a":"Born to Run","cat":"Songs","id":"g278"},{"g":"Could Kin Gwen Says Loss","a":"Good King Wenceslas","cat":"Christmas","id":"g279"},{"g":"Hay Chewed","a":"Hey Jude","cat":"Songs","id":"g280"},{"g":"Ah Sin All","a":"Arsenal","cat":"Sport","id":"g281"},{"g":"Bay Curse Treat","a":"Baker Street","cat":"Places","id":"g282"},{"g":"Car More Nye Lean","a":"Come On Eileen","cat":"Songs","id":"g283"},{"g":"Wile Sheppard Swat Shed","a":"While Shepherds Watched","cat":"Christmas","id":"g284"},{"g":"Grey Tar Muff","a":"Great Yarmouth","cat":"Places","id":"g285"},{"g":"Bowl Rumour Bliss","a":"Ballroom Blitz","cat":"Songs","id":"g286"},{"g":"Laugh Hack Chew Alley","a":"Love Actually","cat":"Films","id":"g287"},{"g":"Weigh King Thud Head","a":"Waking the Dead","cat":"Telly","id":"g288"},{"g":"Calm Earn Peep Hull","a":"Common People","cat":"Songs","id":"g289"},{"g":"Caul Thumb Hid Wife","a":"Call the Midwife","cat":"Telly","id":"g290"},{"g":"Enough Oblique Mid Win Tour","a":"In the Bleak Midwinter","cat":"Christmas","id":"g291"},{"g":"Place Cool","a":"Play School","cat":"Telly","id":"g292"},{"g":"Gin Job Red Main","a":"Gingerbread men","cat":"Christmas","id":"g293"},{"g":"Thus Hound Of Mew Sick","a":"The Sound of Music","cat":"Films","id":"g294"},{"g":"Plaque Put Ding","a":"Black pudding","cat":"Food","id":"g295"},{"g":"Pick Sin Plank Its","a":"Pigs in blankets","cat":"Christmas","id":"g296"},{"g":"Key Pin Upper Peer Run Says","a":"Keeping Up Appearances","cat":"Telly","id":"g297"},{"g":"Block For Wrist Got Owe","a":"Black Forest gateau","cat":"Food","id":"g298"},{"g":"Patting Ton","a":"Paddington","cat":"Films","id":"g299"},{"g":"I Mona Ted Yet","a":"I'm not dead yet","cat":"Catchphrases","id":"g300"},{"g":"Lie For Verb Rye Earn","a":"Life of Brian","cat":"Films","id":"g301"},{"g":"Pea Tub Rah","a":"Peterborough","cat":"Places","id":"g302"},{"g":"Sun Chains Pack","a":"St James' Park","cat":"Sport","id":"g303"},{"g":"Blag Adder","a":"Blackadder","cat":"Telly","id":"g304"},{"g":"Nought Tin Gum For Wrist","a":"Nottingham Forest","cat":"Sport","id":"g305"},{"g":"Tom Us That Hang Ken John","a":"Thomas the Tank Engine","cat":"Telly","id":"g306"},{"g":"Wag Gun Weal","a":"Wagon Wheel","cat":"Food","id":"g307"},{"g":"Wood Highlight Two Ewe","a":"Would I Lie to You?","cat":"Telly","id":"g308"},{"g":"Thor Rashes","a":"The Ashes","cat":"Sport","id":"g309"},{"g":"Kris Musk Rack Us","a":"Christmas crackers","cat":"Christmas","id":"g310"},{"g":"Jail Ear Babe Ease","a":"Jelly babies","cat":"Food","id":"g311"},{"g":"Acts Fuss Treat","a":"Oxford Street","cat":"Places","id":"g312"},{"g":"Spay Sir Aiders","a":"Space Raiders","cat":"Food","id":"g313"},{"g":"That Wealth Day Serve Crease Muss","a":"The Twelve Days of Christmas","cat":"Christmas","id":"g314"},{"g":"May Cup Pick Seer Rove It","a":"Make a pig's ear of it","cat":"Sayings","id":"g315"},{"g":"Bred Earned But A Put Ding","a":"Bread and butter pudding","cat":"Food","id":"g316"},{"g":"Fault Eat Hours","a":"Fawlty Towers","cat":"Telly","id":"g317"},{"g":"Fizz Finn Gas","a":"Fish fingers","cat":"Food","id":"g318"},{"g":"Dirt Tea Darn Sing","a":"Dirty Dancing","cat":"Films","id":"g319"},{"g":"Lit Earl Brett Earn","a":"Little Britain","cat":"Telly","id":"g320"},{"g":"Goody Sump Ark","a":"Goodison Park","cat":"Sport","id":"g321"},{"g":"Ash Hiss Stew Ash Hiss","a":"Ashes to Ashes","cat":"Telly","id":"g322"},{"g":"Strat Fur Dupe Pawn Haven","a":"Stratford-upon-Avon","cat":"Places","id":"g323"},{"g":"Up Lace Inn Thus Un","a":"A Place in the Sun","cat":"Telly","id":"g324"},{"g":"Ella Fun Turn Cass Earl","a":"Elephant and Castle","cat":"Places","id":"g325"},{"g":"Bar Gun Her Nut","a":"Bargain Hunt","cat":"Telly","id":"g326"},{"g":"Cal Under Gulls","a":"Calendar Girls","cat":"Films","id":"g327"},{"g":"Dafter Surb Rush","a":"Daft as a brush","cat":"Sayings","id":"g328"},{"g":"Suite Ohm Hal Ah Bam Ah","a":"Sweet Home Alabama","cat":"Songs","id":"g329"},{"g":"Roil Ask Kit","a":"Royal Ascot","cat":"Sport","id":"g330"},{"g":"Vic Car Rove Dib Lee","a":"The Vicar of Dibley","cat":"Telly","id":"g331"},{"g":"Nut Iffy Tip Lay","a":"Nativity play","cat":"Christmas","id":"g332"},{"g":"Down Tuna Bee","a":"Downton Abbey","cat":"Telly","id":"g333"},{"g":"Wool Fur Ham Ton","a":"Wolverhampton","cat":"Places","id":"g334"},{"g":"Crisp Muss Put Ding","a":"Christmas pudding","cat":"Christmas","id":"g335"},{"g":"Buy Inn Thus Guy","a":"Pie in the sky","cat":"Sayings","id":"g336"},{"g":"Red East Eddy Kirk","a":"Ready Steady Cook","cat":"Telly","id":"g337"},{"g":"Heck Hulls Quake","a":"Eccles cake","cat":"Food","id":"g338"},{"g":"Switch Isle Dough Mynah","a":"Sweet Child o' Mine","cat":"Songs","id":"g339"},{"g":"Upper Luck Rum Bull","a":"Apple crumble","cat":"Food","id":"g340"},{"g":"Tie Cuff Eat","a":"Tiger Feet","cat":"Songs","id":"g341"},{"g":"Laugh Lee Job Lee","a":"Lovely jubbly","cat":"Catchphrases","id":"g342"}]</script>
+<script type="application/json" id="data-ding">[{"a":"Growing pains","cat":"Sayings","rows":[[{"t":"P","s":"xs"},{"t":"A","s":"s"},{"t":"I"},{"t":"N","s":"l"},{"t":"S","s":"xl"}]],"id":"d1"},{"a":"Waterfall","cat":"Places","rows":[[{"t":"WATER","v":true,"c":"blue"}]],"id":"d2"},{"a":"Finding Nemo","cat":"Films","rows":[[{"t":"A"},{"t":"NEMO","c":"red"},{"t":"NE"}]],"id":"d3"},{"a":"Tight squeeze","cat":"Sayings","rows":[[{"t":"SQUEEZE","sp":"tight"}]],"id":"d4"},{"a":"Dancing in the Street","cat":"Songs","rows":[[{"t":"STR"},{"t":"DANCING","s":"s"},{"t":"EET"}]],"id":"d5"},{"a":"Skeleton in the cupboard","cat":"Sayings","rows":[[{"t":"CUP"},{"t":"SKELETON","s":"xs"},{"t":"BOARD"}]],"id":"d6"},{"a":"Sliced bread","cat":"Food","rows":[[{"t":"BRE"},{"gap":2},{"t":"AD"}]],"id":"d7"},{"a":"Backgammon","cat":"Everyday","rows":[[{"t":"NOMMAG"}]],"id":"d8"},{"a":"Football crazy","cat":"Sport","rows":[[{"t":"TOFOLABL"}]],"id":"d9"},{"a":"Hot cross buns","cat":"Food","rows":[[{"t":"BUNS","x":true,"c":"red"}]],"id":"d10"},{"a":"Two peas in a pod","cat":"Sayings","rows":[[{"t":"PO"},{"t":"PEA","s":"xs"},{"gap":1},{"t":"PEA","s":"xs"},{"t":"D"}]],"id":"d11"},{"a":"Reverse parking","cat":"Everyday","rows":[[{"t":"GNIKRAP"}]],"id":"d12"},{"a":"Grey matter","cat":"Sayings","rows":[[{"t":"MATTER","c":"grey"}]],"id":"d13"},{"a":"Tiny Tim","cat":"Christmas","rows":[[{"t":"TIM","s":"xs"}]],"id":"d14"},{"a":"Raining cats and dogs","cat":"Sayings","rows":[[{"t":"CATS","v":true},{"gap":2},{"t":"DOGS","v":true}]],"id":"d15"},{"a":"Great Yarmouth","cat":"Places","rows":[[{"t":"YARMOUTH","s":"xl"}]],"id":"d16"},{"a":"On cloud nine","cat":"Sayings","rows":[[{"t":"9"}],[{"t":"CLOUD"}]],"id":"d17"},{"a":"Ring road","cat":"Everyday","rows":[[{"t":"ROAD","b":"circle"}]],"id":"d18"},{"a":"Long overdue","cat":"Sayings","rows":[[{"t":"LONG"}],[{"t":"DUE"}]],"id":"d19"},{"a":"Hole in the wall","cat":"Everyday","rows":[[{"t":"WA"},{"gap":2},{"t":"LL"}]],"id":"d20"},{"a":"A cut above the rest","cat":"Sayings","rows":[[{"t":"CUT"}],[{"t":"REST"}]],"id":"d21"},{"a":"Crazy paving","cat":"Everyday","rows":[[{"t":"VINGPA"}]],"id":"d22"},{"a":"Downtown","cat":"Songs","rows":[[{"t":"TOWN","v":true}]],"id":"d23"},{"a":"The Third Man","cat":"Films","rows":[[{"t":"MAN"},{"gap":1},{"t":"MAN"},{"gap":1},{"t":"MAN","c":"red"}]],"id":"d24"},{"a":"Afternoon tea","cat":"Food","rows":[[{"t":"NOON"},{"gap":2},{"t":"TEA"}]],"id":"d25"},{"a":"Red Red Wine","cat":"Songs","rows":[[{"t":"RED","c":"red"},{"gap":1},{"t":"WINE","c":"red"}]],"id":"d26"},{"a":"Crossed line","cat":"Everyday","rows":[[{"t":"LINE","x":true}]],"id":"d27"},{"a":"Love all","cat":"Sport","rows":[[{"t":"0"},{"gap":1},{"t":"ALL"}]],"id":"d28"},{"a":"Paper over the cracks","cat":"Sayings","rows":[[{"t":"PAPER"}],[{"t":"CR"},{"gap":1},{"t":"ACKS"}]],"id":"d29"},{"a":"Downing Street","cat":"Places","rows":[[{"t":"ING","v":true},{"gap":1},{"t":"STREET"}]],"id":"d30"},{"a":"Elephant in the room","cat":"Sayings","rows":[[{"t":"RO"},{"t":"ELEPHANT","s":"xs"},{"t":"OM"}]],"id":"d31"},{"a":"Gap year","cat":"Everyday","rows":[[{"t":"YE"},{"gap":4},{"t":"AR"}]],"id":"d32"},{"a":"Pain in the neck","cat":"Sayings","rows":[[{"t":"NE"},{"t":"PAIN"},{"t":"CK"}]],"id":"d33"},{"a":"Countdown","cat":"Telly","rows":[[{"t":"COUNT","v":true}]],"id":"d34"},{"a":"Circle of friends","cat":"Sayings","rows":[[{"t":"FRIENDS","b":"circle","s":"s"}]],"id":"d35"},{"a":"Last Christmas","cat":"Christmas","rows":[[{"t":"EASTER","s":"s"},{"gap":3},{"t":"BONFIRE NIGHT","s":"s"},{"gap":3},{"t":"CHRISTMAS","s":"s"}]],"id":"d36"},{"a":"Turn over a new leaf","cat":"Sayings","rows":[[{"t":"NEW"}],[{"t":"LEAF","flip":"v"}]],"id":"d37"},{"a":"Question Time","cat":"Telly","rows":[[{"t":"?","s":"xl"},{"gap":1},{"t":"TIME"}]],"id":"d38"},{"a":"Broken heart","cat":"Sayings","rows":[[{"t":"HE"},{"gap":3},{"t":"ART"}]],"id":"d39"},{"a":"Keeping Up Appearances","cat":"Telly","rows":[[{"t":"APPEARANCES","up":true,"s":"s"}]],"id":"d40"},{"a":"Eye of the storm","cat":"Sayings","rows":[[{"t":"ST"},{"t":"EYE","s":"xs"},{"t":"ORM"}]],"id":"d41"},{"a":"I'm a Celebrity... Get Me Out of Here!","cat":"Telly","rows":[[{"t":"HERE","b":"box"},{"gap":2},{"t":"ME"}]],"id":"d42"},{"a":"Big fish in a small pond","cat":"Sayings","rows":[[{"t":"PO","s":"xs"},{"t":"FISH","s":"xl"},{"t":"ND","s":"xs"}]],"id":"d43"},{"a":"Great Expectations","cat":"Films","rows":[[{"t":"EXPECTATIONS","s":"xl"}]],"id":"d44"},{"a":"Mr Blue Sky","cat":"Songs","rows":[[{"t":"MR"},{"gap":1},{"t":"SKY","c":"blue"}]],"id":"d45"},{"a":"Back to square one","cat":"Sayings","rows":[[{"t":"ONE","flip":"h","b":"box"}]],"id":"d46"},{"a":"Upstairs, Downstairs","cat":"Telly","rows":[[{"t":"STAIRS","up":true},{"gap":2},{"t":"STAIRS","v":true}]],"id":"d47"},{"a":"No man's land","cat":"Sayings","rows":[[{"t":"MAN","x":true},{"t":"LAND"}]],"id":"d48"},{"a":"Tipping Point","cat":"Telly","rows":[[{"t":"POINT","rot":18}]],"id":"d49"},{"a":"Seven seas","cat":"Sayings","rows":[[{"t":"C C C C C C C"}]],"id":"d50"},{"a":"Blue Peter","cat":"Telly","rows":[[{"t":"PETER","c":"blue"}]],"id":"d51"},{"a":"Tea for two","cat":"Sayings","rows":[[{"t":"T"},{"gap":1},{"t":"4"},{"gap":1},{"t":"2"}]],"id":"d52"},{"a":"Noughts and crosses","cat":"Everyday","rows":[[{"t":"O X O"}],[{"t":"X O X"}],[{"t":"O X O"}]],"id":"d53"},{"a":"I understand","cat":"Sayings","rows":[[{"t":"STAND"}],[{"t":"I"}]],"id":"d54"},{"a":"Three Men and a Baby","cat":"Films","rows":[[{"t":"MAN"},{"gap":1},{"t":"MAN"},{"gap":1},{"t":"MAN"},{"gap":1},{"t":"BABY","s":"xs"}]],"id":"d55"},{"a":"Round robin","cat":"Sayings","rows":[[{"t":"ROBIN","b":"circle"}]],"id":"d56"},{"a":"Cancelled flight","cat":"Everyday","rows":[[{"t":"FLIGHT","x":true}]],"id":"d57"},{"a":"The Last Supper","cat":"Sayings","rows":[[{"t":"BREAKFAST","s":"s"},{"gap":2},{"t":"LUNCH","s":"s"},{"gap":2},{"t":"SUPPER","s":"s"}]],"id":"d58"},{"a":"Bridge over Troubled Water","cat":"Songs","rows":[[{"t":"BRIDGE"}],[{"t":"WTAER","c":"blue"}]],"id":"d59"},{"a":"Hand in glove","cat":"Sayings","rows":[[{"t":"GL"},{"t":"HAND"},{"t":"OVE"}]],"id":"d60"},{"a":"Space Invaders","cat":"Everyday","rows":[[{"t":"SPA"},{"t":"INVADERS","s":"xs"},{"t":"CE"}]],"id":"d61"},{"a":"Back to front","cat":"Sayings","rows":[[{"t":"TNORF"}]],"id":"d62"},{"a":"Underdog","cat":"Sport","rows":[{"hr":true},[{"t":"DOG"}]],"id":"d63"},{"a":"Split second","cat":"Sayings","rows":[[{"t":"SEC"},{"gap":4},{"t":"OND"}]],"id":"d64"},{"a":"Heart of Gold","cat":"Songs","rows":[[{"t":"HEART","c":"gold"}]],"id":"d65"},{"a":"Head in the clouds","cat":"Sayings","rows":[[{"t":"CLO"},{"t":"HEAD"},{"t":"UDS"}]],"id":"d66"},{"a":"One Foot in the Grave","cat":"Telly","rows":[[{"t":"GRA"},{"t":"1 FOOT","s":"s"},{"t":"VE"}]],"id":"d67"},{"a":"Think outside the box","cat":"Sayings","rows":[[{"t":"THINK"},{"gap":2},{"t":"   ","b":"box"}]],"id":"d68"},{"a":"Long weekend","cat":"Everyday","rows":[[{"t":"WEEEEEEEKEND","s":"s"}]],"id":"d69"},{"a":"Lost in space","cat":"Sayings","rows":[[{"t":"SP"},{"t":"LOST","s":"s"},{"t":"ACE"}]],"id":"d70"},{"a":"Doctor Who","cat":"Telly","rows":[[{"t":"DR"},{"gap":1},{"t":"?","s":"xl"}]],"id":"d71"},{"a":"Mind over matter","cat":"Sayings","rows":[[{"t":"MIND"}],{"hr":true},[{"t":"MATTER"}]],"id":"d72"},{"a":"The Great Escape","cat":"Films","rows":[[{"t":"ESCAPE","s":"xl"}]],"id":"d73"},{"a":"Lie low","cat":"Sayings","rows":[[{"t":" "}],[{"t":" "}],[{"t":"LIE","s":"s"}]],"id":"d74"},{"a":"Little Donkey","cat":"Christmas","rows":[[{"t":"DONKEY","s":"xs"}]],"id":"d75"},{"a":"Turn the tables","cat":"Sayings","rows":[[{"t":"TABLES","flip":"v"}]],"id":"d76"},{"a":"Musical chairs","cat":"Christmas","rows":[[{"t":"♪"},{"t":"CHAIRS"},{"t":"♪"}]],"id":"d77"},{"a":"Falling apart","cat":"Sayings","rows":[[{"t":"FALLING","sp":"wide"}]],"id":"d78"},{"a":"101 Dalmatians","cat":"Films","rows":[[{"t":"CI"},{"gap":1},{"t":"DALMATIANS","s":"s"}]],"id":"d79"},{"a":"Missing link","cat":"Sayings","rows":[[{"t":"L"},{"gap":1},{"t":"NK"}]],"id":"d80"},{"a":"Misunderstanding","cat":"Everyday","rows":[[{"t":"STANDING"}],[{"t":"MIS","s":"s"}]],"id":"d81"},{"a":"Foot in the door","cat":"Sayings","rows":[[{"t":"DO"},{"t":"FOOT","s":"s"},{"t":"OR"}]],"id":"d82"},{"a":"Skyfall","cat":"Films","rows":[[{"t":"SKY","v":true}]],"id":"d83"},{"a":"Upside down","cat":"Sayings","rows":[[{"t":"DOWN","flip":"v"}]],"id":"d84"},{"a":"Pound shop","cat":"Everyday","rows":[[{"t":"£"},{"gap":1},{"t":"SHOP"}]],"id":"d85"},{"a":"Comeback","cat":"Sayings","rows":[[{"t":"EMOC"}]],"id":"d86"},{"a":"Dad's Army","cat":"Telly","rows":[[{"t":"DAD DAD DAD","s":"s"}],[{"t":"DAD DAD DAD","s":"s"}],[{"t":"DAD DAD DAD","s":"s"}]],"id":"d87"},{"a":"Life after death","cat":"Sayings","rows":[[{"t":"DEATH"},{"gap":2},{"t":"LIFE"}]],"id":"d88"},{"a":"Another Brick in the Wall","cat":"Songs","rows":[[{"t":"WA"},{"t":"BRICK","s":"s"},{"t":"LL"}]],"id":"d89"},{"a":"Over the moon","cat":"Sayings","rows":[[{"t":"COW","s":"s"}],[{"t":"MOON"}]],"id":"d90"},{"a":"Gogglebox","cat":"Telly","rows":[[{"t":"GOGGLE","b":"box"}]],"id":"d91"},{"a":"Meet in the middle","cat":"Sayings","rows":[[{"t":"MID"},{"t":"MEET","s":"xs"},{"t":"DLE"}]],"id":"d92"},{"a":"Split ends","cat":"Everyday","rows":[[{"t":"EN"},{"gap":2},{"t":"DS"}]],"id":"d93"},{"a":"Round of applause","cat":"Sayings","rows":[[{"t":"APPLAUSE","b":"circle","s":"s"}]],"id":"d94"},{"a":"Double top","cat":"Sport","rows":[[{"t":"TOP"},{"gap":1},{"t":"TOP"}]],"id":"d95"},{"a":"Red herring","cat":"Sayings","rows":[[{"t":"HERRING","c":"red"}]],"id":"d96"},{"a":"Down Under","cat":"Places","rows":[[{"t":"UNDER","v":true}]],"id":"d97"},{"a":"Odd one out","cat":"Sayings","rows":[[{"t":"ONE"},{"gap":1},{"t":"ONE"},{"gap":1},{"t":"ONE"},{"gap":5},{"t":"ONE","c":"red"}]],"id":"d98"},{"a":"Quarter pounder","cat":"Food","rows":[[{"t":"¼"},{"t":"£"},{"t":"ER"}]],"id":"d99"},{"a":"Pie in the sky","cat":"Sayings","rows":[[{"t":"SK"},{"t":"PIE"},{"t":"Y"}]],"id":"d100"},{"a":"Grandstand","cat":"Sport","rows":[[{"t":"STAND"},{"gap":1},{"t":"× 1000","s":"s"}]],"id":"d101"},{"a":"Growing old","cat":"Sayings","rows":[[{"t":"O","s":"xs"},{"t":"L","s":"s"},{"t":"D","s":"l"}]],"id":"d102"},{"a":"Hundreds and thousands","cat":"Food","rows":[[{"t":"100s"},{"gap":1},{"t":"&"},{"gap":1},{"t":"1000s"}]],"id":"d103"},{"a":"Two-faced","cat":"Sayings","rows":[[{"t":"FACED"},{"gap":2},{"t":"FACED"}]],"id":"d104"},{"a":"Loose Women","cat":"Telly","rows":[[{"t":"WOMEN","sp":"wide"}]],"id":"d105"},{"a":"All over the place","cat":"Sayings","rows":[[{"t":"ALL","s":"s"}],[{"t":"PLACE"}]],"id":"d106"},{"a":"Countryfile","cat":"Telly","rows":[[{"t":"COUNTRY","s":"s"}],[{"t":"COUNTRY","s":"s"}],[{"t":"COUNTRY","s":"s"}]],"id":"d107"},{"a":"Every cloud has a silver lining","cat":"Sayings","rows":[[{"t":"CLOUD"}],[{"t":"LINING","c":"grey","s":"s"}]],"id":"d108"},{"a":"Goldfinger","cat":"Films","rows":[[{"t":"FINGER","c":"gold"}]],"id":"d109"},{"a":"Needle in a haystack","cat":"Sayings","rows":[[{"t":"HAYST"},{"t":"NEEDLE","s":"s"},{"t":"ACK"}]],"id":"d110"},{"a":"Great Fire of London","cat":"Places","rows":[[{"t":"FIRE","s":"xl","c":"red"}],[{"t":"LONDON","s":"s"}]],"id":"d111"},{"a":"Head over heels","cat":"Sayings","rows":[[{"t":"HEAD"}],[{"t":"HEELS"}]],"id":"d112"},{"a":"Red Nose Day","cat":"Telly","rows":[[{"t":"NOSE","c":"red"},{"gap":1},{"t":"DAY"}]],"id":"d113"},{"a":"Fish out of water","cat":"Sayings","rows":[[{"t":"WATER","b":"box","c":"blue"},{"gap":3},{"t":"FISH"}]],"id":"d114"},{"a":"Square meal","cat":"Food","rows":[[{"t":"MEAL","b":"box"}]],"id":"d115"},{"a":"Stepping stones","cat":"Sayings","rows":[[{"t":"STONE"},{"gap":10}],[{"gap":5},{"t":"STONE"},{"gap":5}],[{"gap":10},{"t":"STONE"}]],"id":"d116"},{"a":"A Bridge Too Far","cat":"Films","rows":[[{"gap":12},{"t":"BRIDGE","s":"s"}]],"id":"d117"},{"a":"Long time no see","cat":"Sayings","rows":[[{"t":"TIIIIIIIIME","s":"s"},{"gap":2},{"t":"C","x":true}]],"id":"d118"},{"a":"Green Day","cat":"Songs","rows":[[{"t":"DAY","c":"green"}]],"id":"d119"},{"a":"Water under the bridge","cat":"Sayings","rows":[[{"t":"BRIDGE"}],[{"t":"WATER","c":"blue"}]],"id":"d120"},{"a":"Ring of Fire","cat":"Songs","rows":[[{"t":"FIRE","b":"circle","c":"red"}]],"id":"d121"},{"a":"Safety in numbers","cat":"Sayings","rows":[[{"t":"1"},{"t":"2"},{"t":"SAFETY"},{"t":"3"},{"t":"4"}]],"id":"d122"},{"a":"Triple jump","cat":"Sport","rows":[[{"t":"JUMP"},{"gap":1},{"t":"JUMP"},{"gap":1},{"t":"JUMP"}]],"id":"d123"},{"a":"Forgive and forget","cat":"Sayings","rows":[[{"t":"4GIVE"},{"gap":2},{"t":"&"},{"gap":2},{"t":"4GET"}]],"id":"d124"},{"a":"Goldilocks","cat":"Films","rows":[[{"t":"LOCKS","c":"gold"}]],"id":"d125"},{"a":"Reading between the lines","cat":"Sayings","rows":[{"hr":true},[{"t":"READING"}],{"hr":true}],"id":"d126"},{"a":"Merry-go-round","cat":"Everyday","rows":[[{"t":"MERRY"},{"gap":1},{"t":"GO","b":"circle"}]],"id":"d127"},{"a":"Broken promise","cat":"Sayings","rows":[[{"t":"PROM"},{"gap":3},{"t":"ISE"}]],"id":"d128"},{"a":"Little Mix","cat":"Songs","rows":[[{"t":"IXM","s":"xs"}]],"id":"d129"},{"a":"Red sky at night","cat":"Sayings","rows":[[{"t":"SKY","c":"red"},{"t":"@"},{"t":"NIGHT"}]],"id":"d130"},{"a":"Big Brother","cat":"Telly","rows":[[{"t":"BROTHER","s":"xl"}]],"id":"d131"},{"a":"Feeling under the weather","cat":"Sayings","rows":[[{"t":"WEATHER"}],[{"t":"FEELING","s":"s"}]],"id":"d132"},{"a":"Big Mac","cat":"Food","rows":[[{"t":"MAC","s":"xl"}]],"id":"d133"},{"a":"Right under your nose","cat":"Sayings","rows":[[{"t":"YOUR NOSE"}],[{"t":"RIGHT","s":"s"}]],"id":"d134"},{"a":"Rudolph the Red-Nosed Reindeer","cat":"Christmas","rows":[[{"t":"NOSE","c":"red"}],[{"t":"REINDEER","s":"s"}]],"id":"d135"},{"a":"Mirror image","cat":"Sayings","rows":[[{"t":"IMAGE","flip":"h"}]],"id":"d136"},{"a":"Little Red Riding Hood","cat":"Films","rows":[[{"t":"RIDING HOOD","c":"red","s":"xs"}]],"id":"d137"},{"a":"Over and over","cat":"Sayings","rows":[[{"t":"OVER"}],[{"t":"OVER"}],[{"t":"OVER"}]],"id":"d138"},{"a":"Double cream","cat":"Food","rows":[[{"t":"CREAM"},{"gap":1},{"t":"CREAM"}]],"id":"d139"},{"a":"Man in the middle","cat":"Sayings","rows":[[{"t":"MID"},{"t":"MAN"},{"t":"DLE"}]],"id":"d140"},{"a":"Greenwich","cat":"Places","rows":[[{"t":"WICH","c":"green"}]],"id":"d141"},{"a":"Backfire","cat":"Sayings","rows":[[{"t":"ERIF"}]],"id":"d142"},{"a":"Upside-down cake","cat":"Food","rows":[[{"t":"CAKE","flip":"v"}]],"id":"d143"},{"a":"Around the world","cat":"Sayings","rows":[[{"t":"WORLD","b":"circle"}]],"id":"d144"},{"a":"Isle of Man","cat":"Places","rows":[[{"t":"MAN","b":"circle"}]],"id":"d145"},{"a":"Sit on the fence","cat":"Sayings","rows":[[{"t":"SIT","s":"s"}],[{"t":"FENCE"}]],"id":"d146"},{"a":"Four Weddings and a Funeral","cat":"Films","rows":[[{"t":"WEDDING","s":"s"}],[{"t":"WEDDING","s":"s"}],[{"t":"WEDDING","s":"s"}],[{"t":"WEDDING","s":"s"}],[{"t":"FUNERAL","s":"s","c":"grey"}]],"id":"d147"},{"a":"Middle of nowhere","cat":"Sayings","rows":[[{"t":"NOW"},{"t":"H","c":"red"},{"t":"ERE"}]],"id":"d148"},{"a":"Second hand","cat":"Everyday","rows":[[{"t":"HAND"},{"gap":1},{"t":"HAND","c":"red"}]],"id":"d149"},{"a":"The Two Ronnies","cat":"Telly","rows":[[{"t":"RONNIE"},{"gap":1},{"t":"RONNIE"}]],"id":"d150"},{"a":"Undercover agent","cat":"Films","rows":[[{"t":"COVER"}],[{"t":"AGENT","s":"s"}]],"id":"d151"},{"a":"Storm in a teacup","cat":"Sayings","rows":[[{"t":"TEA"},{"t":"STORM","s":"s"},{"t":"CUP"}]],"id":"d152"},{"a":"Blankety Blank","cat":"Telly","rows":[[{"t":"_____ETY  _____"}]],"id":"d153"},{"a":"Up in arms","cat":"Sayings","rows":[[{"t":"AR"},{"t":"UP"},{"t":"MS"}]],"id":"d154"},{"a":"Tea break","cat":"Everyday","rows":[[{"t":"T"},{"gap":2},{"t":"EA"}]],"id":"d155"},{"a":"Square peg in a round hole","cat":"Sayings","rows":[[{"t":"PEG","b":"box"},{"gap":2},{"t":"HOLE","b":"circle"}]],"id":"d156"},{"a":"Boxing Day","cat":"Christmas","rows":[[{"t":"DAY","b":"box"}]],"id":"d157"},{"a":"Keep your head above water","cat":"Sayings","rows":[[{"t":"HEAD"}],[{"t":"WATER","c":"blue"}]],"id":"d158"},{"a":"Pound for pound","cat":"Everyday","rows":[[{"t":"£"},{"gap":1},{"t":"4"},{"gap":1},{"t":"£"}]],"id":"d159"},{"a":"The end of an era","cat":"Sayings","rows":[[{"t":"ER"},{"t":"A","c":"red"}]],"id":"d160"},{"a":"Jam sandwich","cat":"Food","rows":[[{"t":"BREAD"}],[{"t":"JAM","c":"red"}],[{"t":"BREAD"}]],"id":"d161"},{"a":"Double-decker bus","cat":"Everyday","rows":[[{"t":"BUS"}],[{"t":"BUS"}]],"id":"d162"},{"a":"The Weakest Link","cat":"Telly","rows":[[{"t":"LINK"},{"gap":1},{"t":"LINK"},{"gap":1},{"t":"LINK","s":"xs","c":"grey"},{"gap":1},{"t":"LINK"}]],"id":"d163"},{"a":"Red Arrows","cat":"Everyday","rows":[[{"t":"→ → →","c":"red"}]],"id":"d164"},{"a":"Total Eclipse of the Heart","cat":"Songs","rows":[[{"t":"HE"},{"t":"●"},{"t":"RT"}]],"id":"d165"},{"a":"Coming up roses","cat":"Sayings","rows":[[{"t":"ROSES","up":true}]],"id":"d166"},{"a":"Tricycle","cat":"Everyday","rows":[[{"t":"CYCLE CYCLE CYCLE","s":"s"}]],"id":"d167"},{"a":"Seven Sisters","cat":"Places","rows":[[{"t":"SISTER SISTER SISTER","s":"s"}],[{"t":"SISTER SISTER SISTER","s":"s"}],[{"t":"SISTER","s":"s"}]],"id":"d168"},{"a":"Jack in the box","cat":"Everyday","rows":[[{"t":"JACK","b":"box"}]],"id":"d169"},{"a":"Upton Park","cat":"Sport","rows":[[{"t":"TON","up":true},{"gap":1},{"t":"PARK"}]],"id":"d170"},{"a":"Too good to be true","cat":"Sayings","rows":[[{"t":"2 GOOD 2 B TRUE","s":"s"}]],"id":"d171"},{"a":"Banana split","cat":"Food","rows":[[{"t":"BAN"},{"gap":3},{"t":"ANA"}]],"id":"d172"},{"a":"Ups and downs","cat":"Sayings","rows":[[{"t":"UPS","up":true},{"gap":2},{"t":"DOWNS","v":true}]],"id":"d173"},{"a":"Redcar","cat":"Places","rows":[[{"t":"CAR","c":"red"}]],"id":"d174"},{"a":"Mince pies","cat":"Christmas","rows":[[{"t":"EIPS"}]],"id":"d175"},{"a":"Upminster","cat":"Places","rows":[[{"t":"MINSTER","up":true}]],"id":"d176"},{"a":"Back to back","cat":"Sayings","rows":[[{"t":"KCAB"},{"gap":1},{"t":"BACK"}]],"id":"d177"},{"a":"Underground","cat":"Places","rows":[{"hr":true},[{"t":"GROUND"}]],"id":"d178"},{"a":"Cross my heart","cat":"Sayings","rows":[[{"t":"HEART","x":true}]],"id":"d179"},{"a":"Hole in one","cat":"Sport","rows":[[{"t":"HO"},{"t":"1"},{"t":"LE"}]],"id":"d180"},{"a":"Too little, too late","cat":"Sayings","rows":[[{"t":"2 LITTLE"},{"gap":2},{"t":"2 LATE"}]],"id":"d181"},{"a":"Square dance","cat":"Everyday","rows":[[{"t":"DANCE","b":"box"}]],"id":"d182"},{"a":"Stuck in a rut","cat":"Sayings","rows":[[{"t":"RU"},{"t":"STUCK","s":"s"},{"t":"T"}]],"id":"d183"},{"a":"Hat-trick","cat":"Sport","rows":[[{"t":"HAT"},{"gap":1},{"t":"HAT"},{"gap":1},{"t":"HAT"}]],"id":"d184"},{"a":"Cross words","cat":"Sayings","rows":[[{"t":"WORDS","x":true}]],"id":"d185"},{"a":"Leaning Tower of Pisa","cat":"Places","rows":[[{"t":"PISA","v":true,"rot":12}]],"id":"d186"},{"a":"Man overboard","cat":"Sayings","rows":[[{"t":"MAN"}],[{"t":"BOARD"}]],"id":"d187"},{"a":"Circle of Life","cat":"Songs","rows":[[{"t":"LIFE","b":"circle"}]],"id":"d188"},{"a":"Beginning of the end","cat":"Sayings","rows":[[{"t":"E","c":"red"},{"t":"ND"}]],"id":"d189"},{"a":"Pigs in blankets","cat":"Christmas","rows":[[{"t":"BLAN"},{"t":"PIGS","s":"s"},{"t":"KETS"}]],"id":"d190"},{"a":"Shrinking violet","cat":"Sayings","rows":[[{"t":"V","s":"xl"},{"t":"I","s":"l"},{"t":"O"},{"t":"L","s":"s"},{"t":"E","s":"xs"},{"t":"T","s":"xs"}]],"id":"d191"},{"a":"Long jump","cat":"Sport","rows":[[{"t":"JUMP","sp":"wide"}]],"id":"d192"},{"a":"Bottoms up","cat":"Christmas","rows":[[{"t":"BOTTOMS","up":true}]],"id":"d193"},{"a":"Inside Out","cat":"Films","rows":[[{"t":"O"},{"t":"IN","s":"xs"},{"t":"UT"}]],"id":"d194"},{"a":"Blue Monday","cat":"Songs","rows":[[{"t":"MONDAY","c":"blue"}]],"id":"d195"},{"a":"The Little Mermaid","cat":"Films","rows":[[{"t":"MERMAID","s":"xs"}]],"id":"d196"},{"a":"Toad in the hole","cat":"Food","rows":[[{"t":"HO"},{"t":"TOAD","s":"s"},{"t":"LE"}]],"id":"d197"},{"a":"Red Square","cat":"Places","rows":[[{"t":"    ","b":"box","c":"red"}]],"id":"d198"},{"a":"Double Dutch","cat":"Sayings","rows":[[{"t":"DDUUTTCCHH","s":"s"}]],"id":"d199"},{"a":"Mixed grill","cat":"Food","rows":[[{"t":"GRLIL"}]],"id":"d200"},{"a":"Eye of the Tiger","cat":"Songs","rows":[[{"t":"T"},{"t":"I","s":"xl"},{"t":"GER"}]],"id":"d201"},{"a":"Three Lions","cat":"Sport","rows":[[{"t":"LION"},{"gap":1},{"t":"LION"},{"gap":1},{"t":"LION"}]],"id":"d202"},{"a":"Golden Brown","cat":"Songs","rows":[[{"t":"BROWN","c":"gold"}]],"id":"d203"},{"a":"It's a small world after all","cat":"Sayings","rows":[[{"t":"WORLD","s":"xs"},{"gap":2},{"t":"ALL"}]],"id":"d204"},{"a":"Away in a Manger","cat":"Christmas","rows":[[{"t":"MAN"},{"t":"AWAY","s":"s"},{"t":"GER"}]],"id":"d205"},{"a":"Oxford Circus","cat":"Places","rows":[[{"t":"OXFORD","b":"circle","s":"s"}]],"id":"d206"},{"a":"Back to the Future","cat":"Films","rows":[[{"t":"ERUTUF"}]],"id":"d207"},{"a":"Through the Keyhole","cat":"Telly","rows":[[{"t":"KEYHO"},{"t":"THROUGH","s":"xs"},{"t":"LE"}]],"id":"d208"},{"a":"Little Women","cat":"Films","rows":[[{"t":"WOMEN","s":"xs"}]],"id":"d209"},{"a":"Six of one, half a dozen of the other","cat":"Sayings","rows":[[{"t":"ONE ONE ONE ONE ONE ONE","s":"s"}],[{"t":"=","s":"s"}],[{"t":"½ DOZEN","s":"s"}]],"id":"d210"},{"a":"Red Dwarf","cat":"Telly","rows":[[{"t":"DWARF","c":"red","s":"xs"}]],"id":"d211"},{"a":"Back for Good","cat":"Songs","rows":[[{"t":"DOOG"}]],"id":"d212"},{"a":"Noël","cat":"Christmas","rows":[[{"t":"ABCDEFGHIJKM"}],[{"t":"NOPQRSTUVWXYZ"}]],"id":"d213"},{"a":"Inside No. 9","cat":"Telly","rows":[[{"t":"9","b":"box"}]],"id":"d214"},{"a":"Rewind","cat":"Everyday","rows":[[{"t":"DNIW"}]],"id":"d215"},{"a":"Hand over fist","cat":"Sayings","rows":[[{"t":"HAND"}],[{"t":"FIST"}]],"id":"d216"},{"a":"Leicester Square","cat":"Places","rows":[[{"t":"LEICESTER","b":"box","s":"s"}]],"id":"d217"},{"a":"Ice cube","cat":"Food","rows":[[{"t":"ICE³"}]],"id":"d218"},{"a":"Crossroads","cat":"Telly","rows":[[{"t":"R"}],[{"t":"O"}],[{"t":"ROADS"}],[{"t":"D"}],[{"t":"S"}]],"id":"d219"},{"a":"Grand National","cat":"Sport","rows":[[{"t":"NATIONAL","s":"s"},{"gap":1},{"t":"× 1000","s":"xs"}]],"id":"d220"},{"a":"Heart of Glass","cat":"Songs","rows":[[{"t":"GL"},{"t":"A","c":"red"},{"t":"SS"}]],"id":"d221"},{"a":"Once upon a time","cat":"Sayings","rows":[[{"t":"ONCE"}],[{"t":"TIME"}]],"id":"d222"},{"a":"Rising Damp","cat":"Telly","rows":[[{"t":"DAMP","up":true}]],"id":"d223"},{"a":"Back of the net","cat":"Sport","rows":[[{"t":"TEN"}]],"id":"d224"},{"a":"Stand-up comedy","cat":"Telly","rows":[[{"t":"COMEDY","up":true}]],"id":"d225"},{"a":"High spirits","cat":"Sayings","rows":[[{"t":"SPIRITS","s":"s"}],[{"t":" "}],[{"t":" "}]],"id":"d226"},{"a":"Chicken in a basket","cat":"Food","rows":[[{"t":"BAS"},{"t":"CHICKEN","s":"s"},{"t":"KET"}]],"id":"d227"},{"a":"Egg on your face","cat":"Sayings","rows":[[{"t":"EGG"}],[{"t":"FACE"}]],"id":"d228"},{"a":"GoldenEye","cat":"Films","rows":[[{"t":"EYE","c":"gold"}]],"id":"d229"},{"a":"Twist and Shout","cat":"Songs","rows":[[{"t":"TWIST","rot":-20,"s":"s"},{"gap":2},{"t":"SHOUT","s":"xl"}]],"id":"d230"},{"a":"Deal or No Deal","cat":"Telly","rows":[[{"t":"DEAL"},{"gap":2},{"t":"DEAL","x":true}]],"id":"d231"},{"a":"Rise above it","cat":"Sayings","rows":[[{"t":"RISE"}],[{"t":"IT"}]],"id":"d232"},{"a":"Changing Rooms","cat":"Telly","rows":[[{"t":"OMSRO"}]],"id":"d233"},{"a":"Lady in Red","cat":"Songs","rows":[[{"t":"LADY","c":"red"}]],"id":"d234"},{"a":"Tall story","cat":"Sayings","rows":[[{"t":"STORY","v":true}]],"id":"d235"},{"a":"Little Britain","cat":"Telly","rows":[[{"t":"BRITAIN","s":"xs"}]],"id":"d236"},{"a":"Two left feet","cat":"Sayings","rows":[[{"t":"FEET"},{"gap":1},{"t":"FEET"},{"gap":9}]],"id":"d237"},{"a":"Scrambled eggs","cat":"Food","rows":[[{"t":"GEGS"}]],"id":"d238"},{"a":"Groundhog Day","cat":"Films","rows":[[{"t":"DAY"},{"gap":1},{"t":"DAY"},{"gap":1},{"t":"DAY"},{"gap":1},{"t":"DAY"}]],"id":"d239"},{"a":"Inside job","cat":"Sayings","rows":[[{"t":"JO"},{"t":"INSIDE","s":"xs"},{"t":"B"}]],"id":"d240"},{"a":"Walking in the Air","cat":"Christmas","rows":[[{"t":"AI"},{"t":"WALKING","s":"s"},{"t":"R"}]],"id":"d241"},{"a":"Mixed feelings","cat":"Sayings","rows":[[{"t":"FLEENIGS"}]],"id":"d242"},{"a":"Tower Bridge","cat":"Places","rows":[[{"t":"TOWER","v":true},{"t":"BRIDGE","s":"s"},{"t":"TOWER","v":true}]],"id":"d243"},{"a":"Hand in hand","cat":"Sayings","rows":[[{"t":"HA"},{"t":"HAND"},{"t":"ND"}]],"id":"d244"},{"a":"Top of the Pops","cat":"Telly","rows":[[{"t":"TOP","s":"s"}],[{"t":"POPS"}]],"id":"d245"},{"a":"Spaced out","cat":"Sayings","rows":[[{"t":"SPACED","sp":"wide"}]],"id":"d246"},{"a":"Downton Abbey","cat":"Telly","rows":[[{"t":"TON","v":true},{"gap":1},{"t":"ABBEY"}]],"id":"d247"},{"a":"Going round in circles","cat":"Sayings","rows":[[{"t":"GOING","b":"circle","s":"s"},{"gap":1},{"t":"GOING","b":"circle","s":"s"}]],"id":"d248"},{"a":"Circle line","cat":"Places","rows":[[{"t":"LINE","b":"circle"}]],"id":"d249"},{"a":"Once in a blue moon","cat":"Sayings","rows":[[{"t":"M","c":"blue"},{"t":"ONCE"},{"t":"OON","c":"blue"}]],"id":"d250"},{"a":"Three Kings","cat":"Christmas","rows":[[{"t":"KING"},{"gap":1},{"t":"KING"},{"gap":1},{"t":"KING"}]],"id":"d251"},{"a":"Green with envy","cat":"Sayings","rows":[[{"t":"ENVY","c":"green"}]],"id":"d252"},{"a":"Little Chef","cat":"Everyday","rows":[[{"t":"CHEF","s":"xs"}]],"id":"d253"},{"a":"Middle of the road","cat":"Sayings","rows":[[{"t":"R"},{"t":"OA","c":"red"},{"t":"D"}]],"id":"d254"},{"a":"Small print","cat":"Everyday","rows":[[{"t":"PRINT","s":"xs"}]],"id":"d255"},{"a":"Sleeping Beauty","cat":"Films","rows":[[{"t":"BEAUTY","rot":90}]],"id":"d256"},{"a":"One under par","cat":"Sport","rows":[[{"t":"PAR"}],[{"t":"ONE","s":"s"}]],"id":"d257"},{"a":"Big Ben","cat":"Places","rows":[[{"t":"BEN","s":"xl"}]],"id":"d258"},{"a":"Small talk","cat":"Sayings","rows":[[{"t":"TALK","s":"xs"}]],"id":"d259"},{"a":"Paint the town red","cat":"Sayings","rows":[[{"t":"PAINT"},{"gap":1},{"t":"TOWN","c":"red"}]],"id":"d260"},{"a":"Back to basics","cat":"Sayings","rows":[[{"t":"SCISAB"}]],"id":"d261"},{"a":"Green fingers","cat":"Sayings","rows":[[{"t":"FINGERS","c":"green"}]],"id":"d262"}]</script>
+<script type="application/json" id="data-wall">[{"level":"hard","groups":[{"c":"Hidden body parts","w":["Shandy","Charmed","Pearl","Chipper"]},{"c":"Pub drinks","w":["Bitter","Cider","Snakebite","Lager"]},{"c":"Gemstones","w":["Ruby","Diamond","Sapphire","Emerald"]},{"c":"Cheerful","w":["Chirpy","Perky","Jolly","Upbeat"]}],"cat":"hard","h":"Shandy is a drink, Pearl is a gem and Chipper means cheerful, but all hide body parts (hand, arm, ear, hip).","id":"w1"},{"level":"medium","groups":[{"c":"Emmerdale families","w":["Dingle","Sugden","Tate","King"]},{"c":"London galleries","w":["Saatchi","Serpentine","Hayward","Whitechapel"]},{"c":"Bed sizes","w":["Single","Double","Queen","Super King"]},{"c":"Double ___","w":["Agent","Glazing","Dutch","Cream"]}],"cat":"medium","h":"Tate is a gallery and King is a bed size, but Emmerdale needs both.","id":"w2"},{"level":"hard","groups":[{"c":"Boats","w":["Barge","Dinghy","Coracle","Tug"]},{"c":"Bets","w":["Flutter","Wager","Accumulator","Punt"]},{"c":"NATO alphabet","w":["Quebec","Sierra","Whiskey","Yankee"]},{"c":"Spirits","w":["Gin","Rum","Vodka","Brandy"]}],"cat":"hard","h":"Punt is a boat as well as a bet, and Yankee is a bet as well as a NATO word, and whiskey is a spirit.","id":"w3"},{"level":"medium","groups":[{"c":"Supermarkets","w":["Asda","Lidl","Waitrose","Iceland"]},{"c":"Nordic countries","w":["Norway","Sweden","Finland","Denmark"]},{"c":"Hamlet characters","w":["Ophelia","Polonius","Horatio","Laertes"]},{"c":"Famous Vikings","w":["Cnut","Ragnar","Erik","Ivar"]}],"cat":"medium","h":"Iceland is a Nordic country, but it is also a supermarket, and the supermarkets need it.","id":"w4"},{"level":"hard","groups":[{"c":"Anagrams of 'listen'","w":["Silent","Enlist","Tinsel","Inlets"]},{"c":"Christmas decorations","w":["Garland","Paper chain","Fairy lights","Angel"]},{"c":"___ Night","w":["Twelfth","Bonfire","Fright","Opening"]},{"c":"Coastal features","w":["Bay","Cove","Spit","Estuary"]}],"cat":"hard","h":"Tinsel is a decoration, Silent goes with Night and Inlets are coastal, but all are anagrams of LISTEN.","id":"w5"},{"level":"medium","groups":[{"c":"Bonfire Night","w":["Sparkler","Catherine wheel","Toffee apple","Guy"]},{"c":"Words for an old car","w":["Banger","Jalopy","Rust bucket","Heap"]},{"c":"Words for a man","w":["Bloke","Geezer","Fella","Chap"]},{"c":"Ways to say goodbye","w":["Cheerio","Ta-ra","Laters","See ya"]}],"cat":"medium","h":"A Banger is a firework (and a sausage), and Guy is a word for a man, but the old cars need Banger and Bonfire Night needs Guy.","id":"w6"},{"level":"hard","groups":[{"c":"___ Cross","w":["Charing","King’s","Criss","Red"]},{"c":"Queens regnant","w":["Anne","Elizabeth","Mary","Victoria"]},{"c":"Beckham children","w":["Brooklyn","Romeo","Cruz","Harper"]},{"c":"Crocodile ___","w":["Tears","Clip","Shoes","Dundee"]}],"cat":"hard","h":"Victoria makes the Victoria Cross and is a Beckham, but the queens need her.","id":"w7"},{"level":"medium","groups":[{"c":"Royal nicknames","w":["Lionheart","Longshanks","Confessor","Unready"]},{"c":"Brave","w":["Valiant","Plucky","Gallant","Intrepid"]},{"c":"Liverpool managers","w":["Shankly","Paisley","Dalglish","Klopp"]},{"c":"Merseyside places","w":["Bootle","Wirral","Birkenhead","Southport"]}],"cat":"medium","h":"Lionheart sounds brave, but the royal nicknames need it.","id":"w8"},{"level":"hard","groups":[{"c":"Biscuits","w":["Garibaldi","Custard Cream","Nice","Rich Tea"]},{"c":"French cities","w":["Lyon","Marseille","Bordeaux","Lille"]},{"c":"Wines","w":["Merlot","Rioja","Chianti","Prosecco"]},{"c":"Teas","w":["Earl Grey","Assam","Darjeeling","Builder's"]}],"cat":"hard","h":"Nice is a French city, Bordeaux is a wine and Rich Tea is a tea, but each is needed where the counting puts it.","id":"w9"},{"level":"medium","groups":[{"c":"___ Day","w":["Boxing","Pay","Open","Groundhog"]},{"c":"Things you toss","w":["Coin","Caber","Salad","Pancake"]},{"c":"Combat sports","w":["Judo","Fencing","Wrestling","Karate"]},{"c":"___ wall","w":["Great","Sea","Party","Brick"]}],"cat":"medium","h":"Pancake Day, Boxing Day and Pay Day all work, and Pay makes paywall, but you toss a pancake, so the days need Boxing and Pay.","id":"w10"},{"level":"hard","groups":[{"c":"Fictional British places","w":["Walford","Weatherfield","Ambridge","Trumpton"]},{"c":"Towns ending -ford","w":["Watford","Guildford","Stafford","Hereford"]},{"c":"Shoes","w":["Brogue","Loafer","Derby","Oxford"]},{"c":"Cattle breeds","w":["Jersey","Highland","Angus","Friesian"]}],"cat":"hard","h":"Walford sounds like Watford, Oxford is a shoe and Hereford is a cattle breed, but the counting decides.","id":"w11"},{"level":"medium","groups":[{"c":"Biscuits","w":["Digestive","Hobnob","Penguin","Bourbon"]},{"c":"Chocolate bars","w":["Wispa","Crunchie","Boost","Picnic"]},{"c":"Types of whisky","w":["Scotch","Rye","Malt","Irish"]},{"c":"Crisps","w":["Quavers","Wotsits","Skips","Discos"]}],"cat":"medium","h":"Penguin is also a chocolate bar and Bourbon is also a whisky, but the chocolate and whisky groups each already have four clean members, so both go to biscuits.","id":"w12"},{"level":"hard","groups":[{"c":"Wombles","w":["Orinoco","Tobermory","Tomsk","Bungo"]},{"c":"WWII RAF aircraft","w":["Spitfire","Lancaster","Mosquito","Halifax"]},{"c":"Types of boot","w":["Desert","Ugg","Moon","Wellington"]},{"c":"London football clubs","w":["Arsenal","Tottenham","Fulham","Chelsea"]}],"cat":"hard","h":"Wellington is a Womble, a bomber and a boot, and Chelsea is a boot too. Chelsea has to be the club, so Wellington is the boot.","id":"w13"},{"level":"medium","groups":[{"c":"Punch and Judy","w":["Judy","Crocodile","Policeman","Joey"]},{"c":"Party drinks","w":["Mulled wine","Eggnog","Sangria","Punch"]},{"c":"Reptiles","w":["Gecko","Tortoise","Iguana","Alligator"]},{"c":"At the seaside","w":["Pier","Arcade","Donkey rides","Promenade"]}],"cat":"medium","h":"Punch is a drink and the Crocodile is a reptile, but the puppet show needs Punch.","id":"w14"},{"level":"hard","groups":[{"c":"London areas, add -ham","w":["Clap","Peck","Streat","Totten"]},{"c":"Kisses","w":["Snog","Smooch","Smacker","Air kiss"]},{"c":"Applause","w":["Ovation","Cheer","Encore","Bravo"]},{"c":"1966 World Cup winners","w":["Moore","Hurst","Stiles","Peters"]}],"cat":"hard","h":"Clap is applause and Peck is a kiss, but add -ham and you get Clapham and Peckham.","id":"w15"},{"level":"medium","groups":[{"c":"Bagpuss characters","w":["Professor Yaffle","Madeleine","Gabriel","Charlie Mouse"]},{"c":"Only Fools and Horses characters","w":["Del","Rodney","Boycie","Trigger"]},{"c":"Bond villains","w":["Scaramanga","Drax","Zorin","Rosa Klebb"]},{"c":"___ bell","w":["Church","Dumb","Liberty","Cow"]}],"cat":"medium","h":"Trigger is also a horse and a gun part, but Only Fools needs him. Liberty and Church could sit with other bells, but neither fits a second group here.","id":"w16"},{"level":"hard","groups":[{"c":"Sitcom families","w":["Trotter","Royle","Bucket","Meldrew"]},{"c":"Cuts of pork","w":["Belly","Loin","Hock","Shoulder"]},{"c":"At the seaside","w":["Spade","Deckchair","Windbreak","Lilo"]},{"c":"Garden tools","w":["Trowel","Rake","Hoe","Dibber"]}],"cat":"hard","h":"Trotter is a cut of pork, Bucket goes to the seaside and Spade is a garden tool, but each is needed elsewhere.","id":"w17"},{"level":"medium","groups":[{"c":"TV detectives","w":["Morse","Frost","Taggart","Rebus"]},{"c":"Father Ted characters","w":["Dougal","Jack","Mrs Doyle","Ted"]},{"c":"Hats","w":["Bowler","Panama","Trilby","Fedora"]},{"c":"Shakespeare characters","w":["Puck","Bottom","Iago","Malvolio"]}],"cat":"medium","h":"Frost is also a weather word and Jack is also a playing card, while Panama is a country that fits no other group here.","id":"w18"},{"level":"hard","groups":[{"c":"In a Full English","w":["Sausage","Beans","Hash brown","Mushrooms"]},{"c":"British painters","w":["Bacon","Hockney","Lowry","Gainsborough"]},{"c":"Police ranks","w":["Sergeant","Inspector","Commander","Constable"]},{"c":"___ Prize","w":["Nobel","Booker","Mercury","Turner"]}],"cat":"hard","h":"Bacon goes in a Full English, Turner has a prize and Constable is a police rank, but the painters need Bacon.","id":"w19"},{"level":"medium","groups":[{"c":"Chocolate bars","w":["Mars","Milky Way","Topic","Twix"]},{"c":"Planets","w":["Mercury","Venus","Jupiter","Neptune"]},{"c":"Ford cars","w":["Galaxy","Focus","Mondeo","Puma"]},{"c":"Greek letters","w":["Alpha","Beta","Gamma","Delta"]}],"cat":"medium","h":"Mars is a planet and Galaxy is a Ford, so Mars has to be the chocolate.","id":"w20"},{"level":"hard","groups":[{"c":"Morris cars","w":["Minor","Marina","Ital","Oxford"]},{"c":"Chords","w":["Diminished","Augmented","Seventh","Suspended"]},{"c":"Where boats tie up","w":["Quay","Wharf","Jetty","Dock"]},{"c":"Oxford colleges","w":["Balliol","Magdalen","Keble","Merton"]}],"cat":"hard","h":"Minor is a chord, Marina is a harbour and Oxford sounds like a college, but all three are Morris cars.","id":"w21"},{"level":"medium","groups":[{"c":"Soap opera pubs","w":["Rovers Return","Queen Vic","Woolpack","The Bull"]},{"c":"Zodiac symbols","w":["Ram","Crab","Scales","Twins"]},{"c":"___ Rovers","w":["Blackburn","Bristol","Tranmere","Doncaster"]},{"c":"Cathedral cities","w":["Ely","Wells","Ripon","Truro"]}],"cat":"medium","h":"The Bull is a zodiac sign as well as the pub in The Archers.","id":"w22"},{"level":"hard","groups":[{"c":"UK Gladiators","w":["Cobra","Nightshade","Vogue","Saracen"]},{"c":"Snakes","w":["Adder","Python","Anaconda","Mamba"]},{"c":"Poisonous plants","w":["Hemlock","Foxglove","Belladonna","Ragwort"]},{"c":"Magazines","w":["Hello!","Tatler","Radio Times","The Lady"]}],"cat":"hard","h":"Cobra is a snake, Nightshade a poisonous plant and Vogue a magazine, but all three were Gladiators.","id":"w23"},{"level":"medium","groups":[{"c":"Darts players","w":["Bristow","Littler","Van Gerwen","Taylor"]},{"c":"Dad’s Army actors","w":["Lowe","Le Mesurier","Laurie","Ridley"]},{"c":"Famous Hughs (surnames)","w":["Grant","Jackman","Dennis","Bonneville"]},{"c":"Famous Phils (surnames)","w":["Collins","Tufnell","Schofield","Spencer"]}],"cat":"medium","h":"Taylor is a famous Phil and Laurie is a famous Hugh, but the darts and Dad’s Army need them.","id":"w24"},{"level":"hard","groups":[{"c":"Cocktails","w":["Negroni","Mojito","Daiquiri","Sidecar"]},{"c":"Chess terms","w":["Gambit","Zugzwang","Fork","Pin"]},{"c":"___ball","w":["Snow","Foot","Eye","Hand"]},{"c":"Units of measurement","w":["Furlong","Fathom","League","Stone"]}],"cat":"hard","h":"Pin also makes pinball, and Hand and Foot are both units, but the counting puts each in its true group.","id":"w25"},{"level":"medium","groups":[{"c":"Puddings","w":["Trifle","Crumble","Syllabub","Fool"]},{"c":"Words for an idiot","w":["Wally","Muppet","Plonker","Numpty"]},{"c":"Muppets","w":["Kermit","Gonzo","Fozzie","Animal"]},{"c":"Apple ___","w":["Sauce","Watch","Juice","Tree"]}],"cat":"medium","h":"Fool is an idiot and Crumble goes with apple, but the puddings need both.","id":"w26"},{"level":"hard","groups":[{"c":"Football club suffixes","w":["Albion","Wanderers","Athletic","Argyle"]},{"c":"___ Express","w":["Orient","Polar","Pony","American"]},{"c":"Patterns","w":["Paisley","Houndstooth","Gingham","Tartan"]},{"c":"Bears","w":["Grizzly","Sun","Kodiak","Sloth"]}],"cat":"hard","h":"Argyle is a pattern, Orient makes the Orient Express and Polar is a bear, but the counting decides.","id":"w27"},{"level":"medium","groups":[{"c":"Stews","w":["Scouse","Hotpot","Goulash","Tagine"]},{"c":"Hungarian things","w":["Puskas","Rubik","Houdini","Paprika"]},{"c":"Regional nicknames","w":["Geordie","Brummie","Mackem","Cockney"]},{"c":"Welsh foods","w":["Cawl","Bara brith","Rarebit","Laverbread"]}],"cat":"medium","h":"Scouse sounds like a nickname, Goulash is Hungarian and Cawl is a stew, but the counting decides.","id":"w28"},{"level":"hard","groups":[{"c":"Royal ___","w":["Mail","Mint","Ascot","Navy"]},{"c":"Daily ___","w":["Star","Telegraph","Record","Express"]},{"c":"Shades of blue","w":["Sky","Cyan","Cobalt","Azure"]},{"c":"Racecourses","w":["Aintree","Cheltenham","Epsom","Goodwood"]}],"cat":"hard","h":"Navy is a blue, Mint is a sauce and Ascot is a racecourse, but Royal needs all three.","id":"w29"},{"level":"medium","groups":[{"c":"Slang for police","w":["Plod","Fuzz","Rozzers","Old Bill"]},{"c":"Small change","w":["Shrapnel","Coppers","Pennies","Loose change"]},{"c":"Walk heavily","w":["Trudge","Stomp","Lumber","Tramp"]},{"c":"Noddy characters","w":["Big Ears","Tessie Bear","Bumpy Dog","Dinah Doll"]}],"cat":"medium","h":"Coppers are police and Plod is Noddy’s policeman, but the small change needs Coppers and the police need Plod.","id":"w30"},{"level":"hard","groups":[{"c":"Parts of a ship","w":["Keel","Rudder","Mast","Hull"]},{"c":"Strict","w":["Severe","Harsh","Austere","Stern"]},{"c":"East London areas","w":["Bow","Stepney","Poplar","Wapping"]},{"c":"Trees","w":["Willow","Alder","Hornbeam","Sycamore"]}],"cat":"hard","h":"Stern and Bow are parts of a ship and Poplar is a tree, but strictness, East London and the counting decide.","id":"w31"},{"level":"medium","groups":[{"c":"Musicals","w":["Cats","Hair","Chess","Evita"]},{"c":"Board games","w":["Battleships","Draughts","Backgammon","Scrabble"]},{"c":"At the hairdresser","w":["Perm","Fringe","Highlights","Blow-dry"]},{"c":"Wild cats","w":["Lynx","Puma","Ocelot","Cheetah"]}],"cat":"medium","h":"Chess is a board game and Cats are cats, but both are musicals.","id":"w32"},{"level":"hard","groups":[{"c":"Blackadder characters","w":["Baldrick","Melchett","Flashheart","Darling"]},{"c":"Terms of endearment","w":["Pet","Love","Hen","Chuck"]},{"c":"Haircuts","w":["Bob","Mullet","Quiff","Crew cut"]},{"c":"Thomas the Tank Engine","w":["Percy","Gordon","James","Henry"]}],"cat":"hard","h":"Darling is a term of endearment, Bob is a haircut and Percy is a Thomas engine, but the counting decides who goes where.","id":"w33"},{"level":"medium","groups":[{"c":"Chocolate ___","w":["Orange","Log","Coins","Buttons"]},{"c":"Small citrus fruits","w":["Clementine","Tangerine","Mandarin","Satsuma"]},{"c":"Nuts","w":["Brazil","Hazel","Pecan","Cashew"]},{"c":"Stripy things","w":["Zebra","Barcode","Humbug","Barber's pole"]}],"cat":"medium","h":"Orange is citrus and Humbug is a sweet, but Orange is the only fourth Chocolate ___, and Humbugs are stripy.","id":"w34"},{"level":"hard","groups":[{"c":"Dickens characters","w":["Fagin","Havisham","Micawber","Heep"]},{"c":"Parts of a fruit","w":["Rind","Pith","Peel","Pip"]},{"c":"Dance crazes","w":["Twist","Macarena","Locomotion","Hustle"]},{"c":"Cons","w":["Scam","Sting","Racket","Swindle"]}],"cat":"hard","h":"Pip and Twist are Dickens names, and Hustle is a con, but fruit needs Pip, the dances need Twist and Hustle.","id":"w35"},{"level":"medium","groups":[{"c":"Spice Girls","w":["Posh","Sporty","Scary","Baby"]},{"c":"Spices","w":["Ginger","Cumin","Nutmeg","Paprika"]},{"c":"Snooty","w":["Stuck-up","Hoity-toity","Toffee-nosed","Snobbish"]},{"c":"___ shower","w":["Power","April","Meteor","Bridal"]}],"cat":"medium","h":"Ginger is a Spice Girl and a spice, Posh can mean snooty and Baby goes with shower, but the Spice Girls need Posh and Baby.","id":"w36"},{"level":"hard","groups":[{"c":"At the dentist's","w":["Filling","Brace","Crown","Veneer"]},{"c":"Old British coins","w":["Florin","Farthing","Groat","Sovereign"]},{"c":"Slang for money","w":["Quid","Nicker","Wonga","Readies"]},{"c":"Card games","w":["Bridge","Rummy","Canasta","Pontoon"]}],"cat":"hard","h":"Crown is an old coin and Bridge is dental work, but the dentist needs Crown and the card games need Bridge.","id":"w37"},{"level":"medium","groups":[{"c":"Words for drunk","w":["Sloshed","Legless","Trolleyed","Plastered"]},{"c":"Words for angry","w":["Livid","Fuming","Seething","Steaming"]},{"c":"Beaten heavily","w":["Thrashed","Hammered","Trounced","Walloped"]},{"c":"On a building site","w":["Scaffolding","Skip","Hard hat","Wheelbarrow"]}],"cat":"medium","h":"Plastered and Steaming both mean drunk, and Hammered means drunk too, but the counting decides.","id":"w38"},{"level":"hard","groups":[{"c":"___ cake","w":["Fairy","Carrot","Fish","Rock"]},{"c":"___ pie","w":["Shepherd's","Humble","Cherry","Eel"]},{"c":"Sweets","w":["Humbug","Pear Drop","Sherbet Lemon","Gobstopper"]},{"c":"Weather","w":["Drizzle","Sleet","Hail","Fog"]}],"cat":"hard","h":"Fish pie and rock (the sweet) are both real, but the counting sends Fish and Rock to the cakes.","id":"w39"},{"level":"medium","groups":[{"c":"From the chippy","w":["Saveloy","Scraps","Curry sauce","Pickled egg"]},{"c":"A fight","w":["Brawl","Ruck","Punch-up","Set-to"]},{"c":"Pickled ___","w":["Onion","Walnut","Cabbage","Herring"]},{"c":"Fish in batter","w":["Cod","Haddock","Plaice","Rock"]}],"cat":"medium","h":"Scraps are fights as well as chippy bits, and the Pickled egg is pickled, but the counting decides. Yes, Herring is a red herring.","id":"w40"},{"level":"hard","groups":[{"c":"Seven Dwarfs","w":["Doc","Bashful","Dopey","Sneezy"]},{"c":"Mr Men (without the Mr)","w":["Tickle","Bump","Greedy","Grumpy"]},{"c":"___ Christmas","w":["Merry","White","Last","Happy"]},{"c":"Robin Hood's Merry Men","w":["Little John","Friar Tuck","Will Scarlet","Alan-a-Dale"]}],"cat":"hard","h":"Happy and Grumpy are dwarfs too, White goes with Snow White and Merry goes with the Merry Men.","id":"w41"},{"level":"medium","groups":[{"c":"Monopoly squares","w":["Strand","Whitehall","Pall Mall","Piccadilly"]},{"c":"London Tube lines","w":["Central","Circle","Northern","District"]},{"c":"Cockney rhyming slang","w":["Apples","Butchers","Mince pies","Loaf"]},{"c":"Types of bread","w":["Bloomer","Sourdough","Brioche","Bagel"]}],"cat":"medium","h":"Piccadilly is also a Tube line, and Loaf (loaf of bread = head) is also a type of bread, but the Monopoly and cockney groups need them to reach four.","id":"w42"},{"level":"hard","groups":[{"c":"___drum","w":["Ear","Kettle","Oil","Snare"]},{"c":"Kitchen appliances","w":["Toaster","Blender","Microwave","Dishwasher"]},{"c":"Types of guitar","w":["Bass","Acoustic","Electric","Steel"]},{"c":"___trap","w":["Mouse","Speed","Booby","Fly"]}],"cat":"hard","h":"Kettle is in the kitchen, and Bass and Steel are drums too, but the guitars need Bass and Steel, so the drums need Kettle.","id":"w43"},{"level":"medium","groups":[{"c":"Sound like letters","w":["Queue","Why","Ewe","Owe"]},{"c":"Vegetables","w":["Swede","Parsnip","Leek","Pea"]},{"c":"Insects","w":["Wasp","Moth","Ant","Bee"]},{"c":"Pub games","w":["Darts","Dominoes","Skittles","Shove ha'penny"]}],"cat":"medium","h":"Pea and Bee sound like letters too, but the veg and the insects need them.","id":"w44"},{"level":"hard","groups":[{"c":"Bond theme singers","w":["Adele","Garbage","Lulu","Madonna"]},{"c":"Famous Shirleys (surnames)","w":["Bassey","Temple","MacLaine","Ballas"]},{"c":"Billie ___","w":["Piper","Holiday","Jean","Eilish"]},{"c":"Rubbish","w":["Trash","Junk","Tat","Litter"]}],"cat":"hard","h":"Bassey and Eilish both sang Bond themes, but the Shirleys and the Billies need them. Garbage is rubbish, but it sang a Bond theme too.","id":"w45"},{"level":"medium","groups":[{"c":"Sewing items","w":["Needle","Pin","Bobbin","Thimble"]},{"c":"Monopoly tokens","w":["Boot","Top Hat","Battleship","Racing Car"]},{"c":"Laundry items","w":["Mangle","Peg","Washboard","Iron"]},{"c":"Motorways","w":["M1","M5","M6","M25"]}],"cat":"medium","h":"Thimble and Iron are both Monopoly tokens, but the sewing and laundry groups each need one of them to reach four, so the Monopoly group stays with its four clean tokens.","id":"w46"},{"level":"hard","groups":[{"c":"Lemon ___","w":["Curd","Sole","Drizzle","Squeezy"]},{"c":"Wet weather","w":["Mizzle","Spitting","Downpour","Deluge"]},{"c":"Greetings","w":["Hiya","Howdy","Ahoy","Hail"]},{"c":"Nursery rhyme characters","w":["Muffet","Horner","Sprat","Hubbard"]}],"cat":"hard","h":"Drizzle and Hail sound like weather, but lemon drizzle and “all hail” need them.","id":"w47"},{"level":"medium","groups":[{"c":"Words for a stream","w":["Beck","Burn","Brook","Rill"]},{"c":"Words for an alley","w":["Ginnel","Snicket","Twitten","Passage"]},{"c":"Ways to scorch","w":["Singe","Sear","Torch","Scald"]},{"c":"Words for tea","w":["Cuppa","Brew","Char","Builder’s"]}],"cat":"medium","h":"Burn means scorch and Char means burn too, but the streams need Burn and the tea needs Char.","id":"w48"},{"level":"hard","groups":[{"c":"Bake Off presenters","w":["Mel","Sue","Sandi","Noel"]},{"c":"Paint finishes","w":["Matt","Gloss","Satin","Eggshell"]},{"c":"Christmassy names","w":["Carol","Holly","Ivy","Robin"]},{"c":"Nativity characters","w":["Mary","Joseph","Gabriel","Herod"]}],"cat":"hard","h":"Noel is a Christmassy name and Matt is a paint finish, but Bake Off needs Noel and the paint needs Matt.","id":"w49"},{"level":"medium","groups":[{"c":"Gavin and Stacey characters","w":["Nessa","Smithy","Bryn","Gwen"]},{"c":"Red Dwarf characters","w":["Lister","Rimmer","Kryten","Holly"]},{"c":"___ man","w":["Milk","Post","Snow","Fire"]},{"c":"Rivers","w":["Tees","Wear","Ouse","Tamar"]}],"cat":"medium","h":"Holly is also a Christmas decoration word and Fire could be a Trumpton fireman, but Red Dwarf and the man group each need their own four here.","id":"w50"},{"level":"hard","groups":[{"c":"The Office characters","w":["Brent","Gareth","Keith","Tim"]},{"c":"Times of day","w":["Dusk","Noon","Twilight","Sunset"]},{"c":"___ raid","w":["Air","Police","Bank","Dawn"]},{"c":"High ___","w":["Street","Five","Chair","Court"]}],"cat":"hard","h":"Dawn is in The Office, a time of day and a dawn raid, and Noon goes with High, but the counting decides.","id":"w51"},{"level":"medium","groups":[{"c":"Christmas films","w":["Elf","Scrooged","Home Alone","Nativity"]},{"c":"Fantasy creatures","w":["Goblin","Troll","Pixie","Gnome"]},{"c":"School events","w":["Sports day","Parents' evening","Assembly","Fete"]},{"c":"Home ___","w":["Office","Counties","Guard","Secretary"]}],"cat":"medium","h":"Elf is a fantasy creature too, and Nativity is a school event as well as a film.","id":"w52"},{"level":"hard","groups":[{"c":"___ Bond","w":["James","Premium","Basildon","Junk"]},{"c":"Bond villains","w":["Blofeld","Oddjob","Jaws","Goldfinger"]},{"c":"Bond films","w":["Moonraker","Skyfall","Thunderball","Octopussy"]},{"c":"Spielberg films","w":["E.T.","Hook","Duel","Jurassic Park"]}],"cat":"hard","h":"Jaws is a Spielberg film and Goldfinger is a Bond film, but both are Bond villains.","id":"w53"},{"level":"medium","groups":[{"c":"Pantomimes","w":["Aladdin","Cinderella","Dick Whittington","Mother Goose"]},{"c":"Panto characters","w":["Buttons","Widow Twankey","Abanazar","Dandini"]},{"c":"Haberdashery","w":["Thread","Zip","Velcro","Ribbon"]},{"c":"Geese","w":["Canada","Brent","Greylag","Barnacle"]}],"cat":"medium","h":"Buttons is in Cinderella, but haberdashery needs it no more than the panto does.","id":"w54"},{"level":"hard","groups":[{"c":"Cricket terms","w":["Googly","Yorker","Maiden","Duck"]},{"c":"At a nightclub","w":["DJ","Bouncer","Dancefloor","Glitterball"]},{"c":"Rubber ___","w":["Band","Stamp","Gloves","Plant"]},{"c":"Iron ___","w":["Man","Lady","Curtain","Age"]}],"cat":"hard","h":"Bouncer is a cricket ball, Duck is a rubber duck and Maiden is Iron Maiden, but the counting decides.","id":"w55"},{"level":"medium","groups":[{"c":"Beatles songs","w":["Yesterday","Help!","Michelle","Julia"]},{"c":"Queen songs","w":["Radio Ga Ga","Innuendo","Flash","Killer Queen"]},{"c":"Oasis songs","w":["Wonderwall","Supersonic","Live Forever","Acquiesce"]},{"c":"Gladiators","w":["Wolf","Jet","Lightning","Shadow"]}],"cat":"medium","h":"Flash could be a superhero and Help! is a cry, but they belong to Queen and the Beatles; Lightning and Shadow are weather or dark words that only fit Gladiators here.","id":"w56"},{"level":"hard","groups":[{"c":"UK TV channels","w":["Dave","Alibi","Yesterday","Quest"]},{"c":"Famous gardens","w":["Kew","Wisley","Sissinghurst","Eden"]},{"c":"Epic journeys","w":["Crusade","Odyssey","Expedition","Pilgrimage"]},{"c":"Time words","w":["Tomorrow","Tonight","Today","Fortnight"]}],"cat":"hard","h":"Eden is a TV channel, Quest is a mission and Yesterday is a time word, but the channels need Quest and Yesterday, and the gardens need Eden.","id":"w57"},{"level":"medium","groups":[{"c":"Take That","w":["Gary","Robbie","Howard","Jason"]},{"c":"Old currencies","w":["Franc","Lira","Peseta","Drachma"]},{"c":"Gospels","w":["Matthew","Mark","Luke","John"]},{"c":"Dear ___","w":["Diary","Santa","Prudence","Deidre"]}],"cat":"medium","h":"Mark was in Take That and is an old currency, but the Gospels need him. John goes with Dear, but the Gospels need him too.","id":"w58"},{"level":"hard","groups":[{"c":"Fawlty Towers","w":["Sybil","Polly","Manuel","Major"]},{"c":"Herbs","w":["Rosemary","Thyme","Dill","Basil"]},{"c":"Words meaning wise","w":["Shrewd","Astute","Canny","Sage"]},{"c":"Army ranks","w":["Captain","Colonel","Corporal","Sergeant"]}],"cat":"hard","h":"Basil is in Fawlty Towers, Sage means wise and the Major is a rank, but each is needed elsewhere.","id":"w59"},{"level":"medium","groups":[{"c":"Beers","w":["Bitter","Mild","Spitfire","Bass"]},{"c":"Fish","w":["Pollock","Ling","Coley","Dab"]},{"c":"Second World War British aircraft","w":["Hurricane","Typhoon","Blenheim","Beaufighter"]},{"c":"Seaside towns","w":["Bognor Regis","Cromer","Bridlington","Paignton"]}],"cat":"medium","h":"Spitfire is also a WWII aircraft and Bass is also a fish, but the aircraft and fish groups already have four clean members each, so both go to beers.","id":"w60"},{"level":"hard","groups":[{"c":"Shipping Forecast areas","w":["Dogger","Fisher","Thames","Tyne"]},{"c":"English rivers","w":["Severn","Mersey","Avon","Trent"]},{"c":"Islands","w":["Skye","Mull","Arran","Wight"]},{"c":"Famous trains","w":["Flying Scotsman","Mallard","Rocket","Eurostar"]}],"cat":"hard","h":"Thames and Tyne are rivers and Wight is an island, but all three are Shipping Forecast areas. Only Wight can be the island.","id":"w61"},{"level":"medium","groups":[{"c":"Ford cars","w":["Fiesta","Capri","Cortina","Anglia"]},{"c":"Holiday islands","w":["Crete","Corfu","Malta","Ibiza"]},{"c":"Words for a party","w":["Shindig","Knees-up","Bash","Do"]},{"c":"Spanish words used in English","w":["Siesta","Macho","Patio","Bonanza"]}],"cat":"medium","h":"Capri is an island and Fiesta is a party, but Ford needs both.","id":"w62"},{"level":"hard","groups":[{"c":"Old British coins","w":["Tanner","Guinea","Half crown","Threepenny bit"]},{"c":"Money slang","w":["Lolly","Dosh","Moolah","Brass"]},{"c":"___ tail","w":["Pig","Fish","Dove","Pony"]},{"c":"Royal Mail terms","w":["Pillar box","Postcode","Airmail","Recorded delivery"]}],"cat":"hard","h":"Tanner (sixpence) and Pony (slang for 25 pounds) both look like money slang, but the coin group and the tail group each need them to reach four.","id":"w63"},{"level":"medium","groups":[{"c":"Pop ___","w":["Corn","Tart","Gun","Up"]},{"c":"Crops","w":["Wheat","Barley","Oats","Rye"]},{"c":"Firearms","w":["Rifle","Pistol","Musket","Shotgun"]},{"c":"Words for a hero","w":["Icon","Legend","Champion","Idol"]}],"cat":"medium","h":"Corn is a crop, Gun a firearm and Idol a hero, but Pop needs Corn and Gun, and the heroes need Idol.","id":"w64"},{"level":"hard","groups":[{"c":"EastEnders characters","w":["Dot","Pat","Phil","Ian"]},{"c":"Punctuation marks","w":["Dash","Colon","Comma","Hyphen"]},{"c":"Small amounts","w":["Pinch","Drop","Smidgen","Splash"]},{"c":"Inspector ___","w":["Gadget","Clouseau","Lestrade","Lewis"]}],"cat":"hard","h":"Dot and Dash are Morse code and small amounts, and Pat is a pat of butter, but EastEnders needs Dot and Pat and the punctuation needs Dash.","id":"w65"},{"level":"medium","groups":[{"c":"Old units of measurement","w":["Hogshead","Peck","Dram","Gill"]},{"c":"Body parts","w":["Shin","Knuckle","Hip","Temple"]},{"c":"Playground games","w":["Tig","Conkers","Hopscotch","Marbles"]},{"c":"Sewing","w":["Hem","Tack","Seam","Pleat"]}],"cat":"medium","h":"Gill sounds like a body part (on a fish), but the old units need it to make four.","id":"w66"},{"level":"hard","groups":[{"c":"Magic Roundabout characters","w":["Dougal","Zebedee","Ermintrude","Brian"]},{"c":"Italian cities","w":["Florence","Turin","Naples","Verona"]},{"c":"Famous Bobs (surnames)","w":["Marley","Geldof","Hoskins","Dylan"]},{"c":"Rainbow characters","w":["Zippy","George","Bungle","Geoffrey"]}],"cat":"hard","h":"Florence is a city, Dylan is a Bob and Brian is a snail, but the counting decides who is on the Magic Roundabout.","id":"w67"},{"level":"medium","groups":[{"c":"Birds","w":["Crow","Jackdaw","Magpie","Starling"]},{"c":"Colours","w":["Teal","Ochre","Sepia","Lilac"]},{"c":"Trees","w":["Ash","Elm","Beech","Yew"]},{"c":"Clothes","w":["Kilt","Anorak","Cape","Tabard"]}],"cat":"medium","h":"Teal is a duck, so it fits the birds, and Ash is a grey shade, so it fits the colours.","id":"w68"},{"level":"hard","groups":[{"c":"Regional words for a bread roll","w":["Bap","Barm","Batch","Stottie"]},{"c":"Male animals","w":["Boar","Ram","Drake","Cob"]},{"c":"Computer terms","w":["Byte","Cursor","Pixel","Cache"]},{"c":"Ducks","w":["Mallard","Teal","Eider","Pintail"]}],"cat":"hard","h":"Cob is a bread roll and RAM is computer memory, but the male animals need both. Drake looks like a duck.","id":"w69"},{"level":"medium","groups":[{"c":"Shipping forecast areas","w":["Viking","Forties","Plymouth","Humber"]},{"c":"Gin brands","w":["Gordon's","Tanqueray","Hendrick's","Bombay Sapphire"]},{"c":"Old British car makes","w":["Rover","Austin","Morris","Riley"]},{"c":"London Tube lines","w":["Victoria","Jubilee","Piccadilly","Bakerloo"]}],"cat":"medium","h":"Plymouth is also a gin and Humber is also a British car make, but the gin and car groups already have four members each, so both herrings belong to the shipping forecast.","id":"w70"},{"level":"hard","groups":[{"c":"Football club nicknames","w":["Toffees","Hammers","Magpies","Canaries"]},{"c":"Old-fashioned sweets","w":["Humbugs","Sherbets","Bonbons","Gobstoppers"]},{"c":"Birds","w":["Kestrels","Puffins","Ospreys","Swifts"]},{"c":"Tools","w":["Spanners","Chisels","Pliers","Mallets"]}],"cat":"hard","h":"Magpies and Canaries are birds, Toffees are sweets and Hammers are tools, but they are all football nicknames.","id":"w71"},{"level":"medium","groups":[{"c":"Famous Garys (surnames)","w":["Lineker","Oldman","Neville","Numan"]},{"c":"Coronation Street families","w":["Barlow","Platt","Webster","Duckworth"]},{"c":"Match of the Day presenters","w":["Lynam","Hill","Wolstenholme","Chiles"]},{"c":"Harry Potter characters","w":["Hagrid","Dobby","Snape","Hermione"]}],"cat":"medium","h":"Barlow is a Gary but a Corrie family, Lineker presented Match of the Day and Neville is in Harry Potter, but the Garys need Lineker and Neville.","id":"w72"},{"level":"hard","groups":[{"c":"Cluedo weapons","w":["Candlestick","Dagger","Rope","Spanner"]},{"c":"DIY tools","w":["Drill","Sander","Spirit level","Jigsaw"]},{"c":"Skipping ___","w":["School","Breakfast","Stones","Class"]},{"c":"Puzzles","w":["Sudoku","Crossword","Wordsearch","Rubik's Cube"]}],"cat":"hard","h":"Spanner is a DIY tool, Rope goes with skipping and Jigsaw is a puzzle, but the counting decides each one.","id":"w73"},{"level":"medium","groups":[{"c":"The Inbetweeners","w":["Will","Simon","Jay","Neil"]},{"c":"Legal documents","w":["Deed","Writ","Affidavit","Summons"]},{"c":"___power","w":["Horse","Man","Flower","Brain"]},{"c":"Things in a toolbox","w":["Bradawl","Hacksaw","Tape measure","Stanley knife"]}],"cat":"medium","h":"Will is a legal document and goes before power, but The Inbetweeners need him.","id":"w74"},{"level":"hard","groups":[{"c":"Collective nouns for birds","w":["Murder","Parliament","Gaggle","Murmuration"]},{"c":"Crimes","w":["Theft","Arson","Fraud","Burglary"]},{"c":"Parliamentary terms","w":["Commons","Lords","Speaker","Whip"]},{"c":"Lucky ___","w":["Charm","Dip","Break","Number"]}],"cat":"hard","h":"Murder is a crime and Parliament sounds political, but both are collective nouns for birds. Charm is one too, but it has to be lucky.","id":"w75"},{"level":"medium","groups":[{"c":"Tennis terms","w":["Deuce","Let","Love","Ace"]},{"c":"In a pack of cards","w":["King","Queen","Jack","Joker"]},{"c":"Love ___","w":["Island","Actually","Thy Neighbour","Hearts"]},{"c":"At Wimbledon","w":["Strawberries","Pimm's","Centre Court","Ball boys"]}],"cat":"medium","h":"Ace is in a pack of cards, but tennis needs it.","id":"w76"},{"level":"hard","groups":[{"c":"Postman Pat characters","w":["Jess","Mrs Goggins","Ted Glen","PC Selby"]},{"c":"Trumpton firemen","w":["Pugh","Barney McGrew","Cuthbert","Dibble"]},{"c":"Rhyming slang","w":["Apples and pears","Dog and bone","Boat race","Trouble and strife"]},{"c":"Eurovision winners (titles)","w":["Puppet on a String","Making Your Mind Up","Save Your Kisses for Me","Love Shine a Light"]}],"cat":"hard","h":"Virgil is also a Latin poet and Scott is a common name, but Thunderbirds needs them; Dibble and Pugh read as police and ordinary surnames but belong to Trumpton.","id":"w77"},{"level":"medium","groups":[{"c":"Santa's reindeer","w":["Dancer","Donner","Blitzen","Comet"]},{"c":"Things in space","w":["Asteroid","Meteor","Nebula","Quasar"]},{"c":"First words of carols","w":["Silent","Away","Hark","Deck"]},{"c":"On the Christmas dinner table","w":["Cracker","Gravy","Stuffing","Sprouts"]}],"cat":"medium","h":"Comet is in space as well as pulling the sleigh.","id":"w78"},{"level":"hard","groups":[{"c":"Chess pieces","w":["Rook","Bishop","Knight","Pawn"]},{"c":"Birds","w":["Jay","Kite","Swift","Lark"]},{"c":"Clergy","w":["Vicar","Curate","Dean","Rector"]},{"c":"___ rider","w":["Easy","Ghost","Dispatch","Free"]}],"cat":"hard","h":"Rook is a bird, Bishop is clergy and Knight Rider is a TV show, but the chess set needs all three.","id":"w79"},{"level":"medium","groups":[{"c":"1960s ITV shows","w":["Avengers","Prisoner","Danger Man","Saint"]},{"c":"Superhero teams","w":["X-Men","Fantastic Four","Justice League","Guardians"]},{"c":"Slang for prison","w":["Nick","Clink","Slammer","Porridge"]},{"c":"Cartoon mice","w":["Jerry","Mickey","Minnie","Speedy"]}],"cat":"medium","h":"Avengers is also a superhero team.","id":"w80"},{"level":"hard","groups":[{"c":"English counties","w":["Kent","Devon","Surrey","Cheshire"]},{"c":"___ pudding","w":["Black","Rice","Bread","Yorkshire"]},{"c":"British cheeses","w":["Cheddar","Stilton","Wensleydale","Red Leicester"]},{"c":"Cockney rhyming slang","w":["Porkies","Plates","Adam and Eve","Chalk Farm"]}],"cat":"hard","h":"Cheshire is also a cheese and Yorkshire is also a county, but the cheese group already has four clean members and the pudding group needs Yorkshire to reach four, so each herring goes to its other group.","id":"w81"},{"level":"medium","groups":[{"c":"Classic family games","w":["Buckaroo","Kerplunk","Operation","Twister"]},{"c":"West End shows","w":["Mousetrap","Phantom","Wicked","Matilda"]},{"c":"In a hospital","w":["Ward","Matron","Theatre","Consultant"]},{"c":"Roald Dahl books","w":["Boy","Twits","Witches","BFG"]}],"cat":"medium","h":"Operation sounds medical and Matilda is a Roald Dahl book, but the games need Operation and the West End needs Matilda.","id":"w82"},{"level":"hard","groups":[{"c":"Pub names","w":["Red Lion","Royal Oak","Plough","Swan"]},{"c":"Constellations","w":["Orion","Cassiopeia","Pegasus","Draco"]},{"c":"Football grounds","w":["Anfield","Goodison Park","Villa Park","Old Trafford"]},{"c":"Birds","w":["Owl","Nightingale","Curlew","Goldfinch"]}],"cat":"hard","h":"The Plough is a constellation and the Swan is a bird, but both are pub names.","id":"w83"},{"level":"medium","groups":[{"c":"In a Christmas cracker","w":["Paper hat","Joke","Toy","Snap"]},{"c":"Photos","w":["Shot","Pic","Selfie","Polaroid"]},{"c":"Practical ___","w":["Exam","Solution","Application","Effects"]},{"c":"Toy ___","w":["Story","Boy","Soldier","Box"]}],"cat":"medium","h":"Snap is a photo and Joke goes with practical, but the cracker needs both.","id":"w84"},{"level":"hard","groups":[{"c":"Sweets and chocolate","w":["Rolo","Bounty","Polo","Picnic"]},{"c":"Famous ships","w":["Victory","Endeavour","Mary Rose","Cutty Sark"]},{"c":"Volkswagen cars","w":["Golf","Passat","Beetle","Tiguan"]},{"c":"Meals","w":["Brunch","Buffet","Banquet","Barbecue"]}],"cat":"hard","h":"Bounty is a famous ship, Polo is a VW and Picnic is a meal, but all three are sweets or chocolate, with Rolo.","id":"w85"},{"level":"medium","groups":[{"c":"Ballroom and Latin dances","w":["Waltz","Foxtrot","Quickstep","Rumba"]},{"c":"Soft drinks","w":["Tango","Vimto","Irn-Bru","Lilt"]},{"c":"Strictly judges","w":["Craig","Len","Bruno","Arlene"]},{"c":"US cities","w":["Charleston","Memphis","Phoenix","Denver"]}],"cat":"medium","h":"Tango and Charleston are both dances, but the drinks need Tango and the US cities need Charleston.","id":"w86"},{"level":"hard","groups":[{"c":"___board","w":["Key","Skate","Cup","Floor"]},{"c":"___ball","w":["Meat","Moth","Odd","Fire"]},{"c":"___bag","w":["Sand","Bean","Tea","Hand"]},{"c":"___bird","w":["Song","Lady","Jail","Humming"]}],"cat":"hard","h":"Hand makes handball and Floor makes floorball, but the counting sends them to bags and boards.","id":"w87"},{"level":"medium","groups":[{"c":"Sheep breeds","w":["Herdwick","Texel","Jacob","Suffolk"]},{"c":"East of England counties","w":["Norfolk","Essex","Hertfordshire","Bedfordshire"]},{"c":"Aardman characters","w":["Gromit","Morph","Shaun","Wallace"]},{"c":"Boxing weights","w":["Fly","Bantam","Welter","Cruiser"]}],"cat":"medium","h":"Suffolk is a county, but the sheep need it, and Shaun is a sheep but an Aardman one.","id":"w88"},{"level":"hard","groups":[{"c":"Moons","w":["Titan","Europa","Io","Callisto"]},{"c":"Queen members","w":["Mercury","May","Taylor","Deacon"]},{"c":"Space programmes","w":["Gemini","Vostok","Apollo","Soyuz"]},{"c":"Greek gods","w":["Zeus","Hermes","Ares","Poseidon"]}],"cat":"hard","h":"Mercury is a space programme and Apollo is a Greek god, but Queen needs Mercury and space needs Apollo.","id":"w89"},{"level":"medium","groups":[{"c":"Vauxhall cars","w":["Corsa","Astra","Nova","Cavalier"]},{"c":"English Civil War","w":["Roundhead","Leveller","Ironside","Cromwell"]},{"c":"Thames bridges","w":["Vauxhall","Lambeth","Albert","Hammersmith"]},{"c":"Puddings","w":["Roly-poly","Spotted dick","Jam sponge","Bread and butter"]}],"cat":"medium","h":"Cavalier fought in the Civil War, but Vauxhall needs it.","id":"w90"},{"level":"hard","groups":[{"c":"London stations","w":["Euston","Marylebone","Paddington","Waterloo"]},{"c":"Famous bears","w":["Rupert","Baloo","Fozzie","Yogi"]},{"c":"Battles","w":["Hastings","Agincourt","Bosworth","Culloden"]},{"c":"ABBA songs","w":["Fernando","Chiquitita","Mamma Mia","Super Trouper"]}],"cat":"hard","h":"Paddington is a bear and Waterloo is a battle and an ABBA song, but the stations need both.","id":"w91"},{"level":"medium","groups":[{"c":"___ Street","w":["Downing","Carnaby","Baker","Coronation"]},{"c":"Groups of ships","w":["Armada","Flotilla","Convoy","Fleet"]},{"c":"Chicken ___","w":["Kiev","Tikka","Nugget","Korma"]},{"c":"Tradespeople","w":["Butcher","Plumber","Glazier","Thatcher"]}],"cat":"medium","h":"Fleet Street, Baker Street and Coronation Street are all real, but the ships need Fleet and the chicken can do without Coronation.","id":"w92"},{"level":"hard","groups":[{"c":"NATO alphabet","w":["Golf","Hotel","Lima","Romeo"]},{"c":"Golf terms","w":["Birdie","Eagle","Albatross","Bogey"]},{"c":"Card games","w":["Snap","Brag","Whist","Cribbage"]},{"c":"Board games","w":["Ludo","Cluedo","Risk","Monopoly"]}],"cat":"hard","h":"Golf is a NATO word as well as a golf term, and Cribbage is played on a board as well as being a card game.","id":"w93"},{"level":"medium","groups":[{"c":"British comics","w":["Beano","Dandy","Eagle","Viz"]},{"c":"Birds of prey","w":["Hawk","Falcon","Buzzard","Kestrel"]},{"c":"A smart dresser","w":["Fop","Toff","Beau","Swell"]},{"c":"Beano characters","w":["Dennis","Gnasher","Minnie","Roger the Dodger"]}],"cat":"medium","h":"Eagle is a bird of prey and Dandy is a smart dresser, but both are comics.","id":"w94"},{"level":"hard","groups":[{"c":"Carry On films","w":["Nurse","Cruising","Abroad","Screaming"]},{"c":"Doctor Who villains","w":["Daleks","Cybermen","Sontarans","Silurians"]},{"c":"Gladiators","w":["Hunter","Rhino","Panther","Warrior"]},{"c":"___ pie","w":["Cottage","Mince","Pork","Steak"]}],"cat":"hard","h":"Nurse and Cobra are also a rank and a snake, and Mince is a Christmas pie word, but Cottage and Humble only fit pie here.","id":"w95"},{"level":"medium","groups":[{"c":"Coffees","w":["Latte","Espresso","Flat White","Cappuccino"]},{"c":"Cocktails","w":["Cosmopolitan","Margarita","Pina Colada","Americano"]},{"c":"Shades of brown","w":["Mocha","Taupe","Tan","Chestnut"]},{"c":"Italian football clubs","w":["Juventus","Milan","Roma","Lazio"]}],"cat":"medium","h":"Americano is also a cocktail and Mocha is also a shade of brown.","id":"w96"},{"level":"hard","groups":[{"c":"Game shows","w":["Bullseye","Blockbusters","Catchphrase","Pointless"]},{"c":"Monopoly squares","w":["Old Kent Road","Euston Road","Vine Street","Bow Street"]},{"c":"Doctor Who companions","w":["Rose","Martha","Donna","Amy"]},{"c":"___ fish","w":["Cat","Sword","Star","Gold"]}],"cat":"hard","h":"Bullseye is also a dartboard and Rose could be a flower, but the companions group takes Rose; Gold and Star are also Monopoly-style words, yet Monopoly is full with its four roads.","id":"w97"},{"level":"hard","groups":[{"c":"Snooker balls","w":["Pink","Blue","Green","Yellow"]},{"c":"___ sauce","w":["Mint","Bread","Apple","Brown"]},{"c":"___ Forest","w":["Sherwood","Epping","Nottingham","Black"]},{"c":"Granny ___","w":["Smith","Knot","Flat","Square"]}],"cat":"hard","h":"Brown and Black are snooker balls too, but the sauces need Brown and the forests need Black.","id":"w98"},{"level":"hard","groups":[{"c":"Places in Scotland","w":["Stirling","Perth","Inverness","Dundee"]},{"c":"Scotch whiskies","w":["Bell's","Teacher's","Famous Grouse","Oban"]},{"c":"Cakes","w":["Battenberg","Madeira","Lardy","Simnel"]},{"c":"Scottish dishes","w":["Haggis","Cranachan","Cullen Skink","Stovies"]}],"cat":"hard","h":"Oban is a Scottish town and Dundee is a cake, but the whisky needs Oban and the cakes are full without Dundee.","id":"w99"},{"level":"hard","groups":[{"c":"___jack","w":["Union","Flap","Lumber","Black"]},{"c":"Jack ___","w":["Frost","Russell","Knife","Pot"]},{"c":"___pot","w":["Tea","Hot","Melting","Chimney"]},{"c":"___ box","w":["Juke","Goggle","Pillar","Shoe"]}],"cat":"hard","h":"Black box is a thing, but blackjack needs Black. Jackpot puts Pot with Jack, not with the pots.","id":"w100"},{"level":"hard","groups":[{"c":"Hidden rivers","w":["Detest","Flexed","Weary","Mouse"]},{"c":"Small animals","w":["Shrew","Vole","Stoat","Mole"]},{"c":"Computer kit","w":["Keyboard","Monitor","Printer","Speaker"]},{"c":"Tired","w":["Knackered","Shattered","Drained","Jaded"]}],"cat":"hard","h":"Mouse is an animal and a computer part, and Weary means tired, but both hide rivers (Ouse, Wear).","id":"w101"},{"level":"hard","groups":[{"c":"___ egg","w":["Nest","Scotch","Easter","Goose"]},{"c":"Bombay ___","w":["Mix","Duck","Sapphire","Potatoes"]},{"c":"Wedding anniversaries","w":["Paper","Tin","Cotton","Leather"]},{"c":"Royal jubilees","w":["Silver","Golden","Diamond","Platinum"]}],"cat":"hard","h":"Silver, Golden, Diamond, Platinum and Sapphire are all anniversaries, Sapphire was a jubilee too, and Duck makes a duck egg, but Bombay and the jubilees take theirs first.","id":"w102"},{"level":"hard","groups":[{"c":"Top Gear presenters","w":["Clarkson","Hammond","Flintoff","May"]},{"c":"Prime Ministers","w":["Major","Heath","Eden","Attlee"]},{"c":"Famous Gordons","w":["Ramsay","Banks","Strachan","Brown"]},{"c":"Famous Jameses","w":["Corden","Blunt","Nesbitt","Bond"]}],"cat":"hard","h":"May is a Prime Minister and a famous James, and Brown is a Prime Minister, but Top Gear needs May and the Gordons need Brown.","id":"w103"},{"level":"hard","groups":[{"c":"Animals that also mean pester","w":["Badger","Hound","Bug","Nag"]},{"c":"Horses","w":["Steed","Mare","Pony","Colt"]},{"c":"Dogs","w":["Terrier","Spaniel","Retriever","Collie"]},{"c":"Woodland animals","w":["Fox","Hedgehog","Squirrel","Deer"]}],"cat":"hard","h":"Nag is a horse and Hound is a dog, and Badger is a woodland animal, but all three mean to pester, with Bug.","id":"w104"},{"level":"hard","groups":[{"c":"Chinese zodiac animals","w":["Rat","Ox","Tiger","Dragon"]},{"c":"Clangers characters","w":["Soup Dragon","Iron Chicken","Major Clanger","Froglets"]},{"c":"Mountains","w":["Ben Nevis","Snowdon","Scafell Pike","Helvellyn"]},{"c":"Christmas songs (titles)","w":["Fairytale of New York","Merry Xmas Everybody","Do They Know It's Christmas?","Mistletoe and Wine"]}],"cat":"hard","h":"Dragon fits the zodiac but Soup Dragon belongs to the Clangers, and Pike is also a fish name, so the solution hinges on Dragon sitting with the zodiac animals.","id":"w105"},{"level":"hard","groups":[{"c":"Henry VIII’s wives","w":["Boleyn","Seymour","Cleves","Parr"]},{"c":"Spanish regions","w":["Aragon","Catalonia","Andalusia","Galicia"]},{"c":"TV chefs","w":["Oliver","Stein","Floyd","Rhodes"]},{"c":"Carry On regulars","w":["Williams","Sims","Hawtrey","Windsor"]}],"cat":"hard","h":"Aragon was a wife (Catherine of Aragon) and is a Spanish region, but Spain needs it.","id":"w106"},{"level":"hard","groups":[{"c":"Doctor Who actors","w":["Tennant","Capaldi","Pertwee","Baker"]},{"c":"Surnames from trades","w":["Cooper","Mason","Thatcher","Chandler"]},{"c":"Friends characters","w":["Ross","Monica","Rachel","Phoebe"]},{"c":"Porridge characters","w":["Fletcher","Godber","Mackay","Barrowclough"]}],"cat":"hard","h":"Baker, Fletcher and Chandler are all trades, but Doctor Who needs Baker, Porridge needs Fletcher, and the trades need Chandler.","id":"w107"},{"level":"hard","groups":[{"c":"Snooker nicknames","w":["Rocket","Nugget","Whirlwind","Hurricane"]},{"c":"Winds","w":["Gale","Squall","Cyclone","Tornado"]},{"c":"Gold ___","w":["Rush","Leaf","Dust","Medal"]},{"c":"Famous Ronnies (surnames)","w":["Corbett","Barker","Wood","O’Sullivan"]}],"cat":"hard","h":"Whirlwind and Hurricane are winds and Nugget can be gold, but they are all snooker nicknames, with the Rocket.","id":"w108"},{"level":"hard","groups":[{"c":"Found at a snooker table","w":["Cue","Rest","Chalk","Triangle"]},{"c":"Music notation","w":["Clef","Stave","Note","Crotchet"]},{"c":"Percussion","w":["Cymbal","Tambourine","Bongo","Xylophone"]},{"c":"Rocks","w":["Granite","Marble","Flint","Basalt"]}],"cat":"hard","h":"Rest is musical, Triangle is percussion and Chalk is a rock, but the snooker table needs all three.","id":"w109"},{"level":"hard","groups":[{"c":"Big ___","w":["Ben","Issue","Top","Brother"]},{"c":"Family members","w":["Niece","Aunt","Cousin","Nephew"]},{"c":"Raincoats","w":["Cagoule","Parka","Poncho","Mac"]},{"c":"Words for a hill","w":["Tor","Fell","Brae","Knoll"]}],"cat":"hard","h":"Mac is a raincoat, Ben is a Scottish mountain and Brother is family, but Big needs Ben and Brother.","id":"w110"},{"level":"hard","groups":[{"c":"Royal houses","w":["Tudor","Stuart","Hanover","Plantagenet"]},{"c":"English castles","w":["Warwick","Leeds","Bamburgh","Dover"]},{"c":"Knots","w":["Reef","Bowline","Sheepshank","Windsor"]},{"c":"Yorkshire towns and cities","w":["Bradford","Wakefield","Harrogate","Doncaster"]}],"cat":"hard","h":"Windsor is a royal house and a castle, but the knots need it. Leeds is in Yorkshire, but Leeds Castle (in Kent) completes the castles.","id":"w111"},{"level":"hard","groups":[{"c":"London boroughs","w":["Camden","Hackney","Barnet","Harrow"]},{"c":"Cockney rhyming slang","w":["Boat","Whistle","Syrup","Rosie"]},{"c":"Farm tools","w":["Scythe","Hoe","Sickle","Pitchfork"]},{"c":"Famous schools","w":["Eton","Rugby","Winchester","Gordonstoun"]}],"cat":"hard","h":"Barnet is Cockney for hair and Harrow is a farm tool and a school, but the boroughs need both.","id":"w112"},{"level":"hard","groups":[{"c":"Cluedo suspects","w":["Mustard","Plum","Scarlett","Peacock"]},{"c":"Condiments","w":["Ketchup","Piccalilli","Horseradish","Mayonnaise"]},{"c":"Birds","w":["Robin","Wren","Heron","Nuthatch"]},{"c":"Fruits","w":["Damson","Greengage","Quince","Gooseberry"]}],"cat":"hard","h":"Mustard, Plum and Peacock all look like they belong elsewhere, but Cluedo needs all three.","id":"w113"},{"level":"hard","groups":[{"c":"Hidden countries","w":["Woman","Scuba","Malice","Peruse"]},{"c":"Ill will","w":["Spite","Venom","Rancour","Bile"]},{"c":"Ways to read","w":["Scan","Browse","Study","Pore"]},{"c":"Diving kit","w":["Snorkel","Flippers","Wetsuit","Mask"]}],"cat":"hard","h":"Scuba is diving, Malice means spite and Peruse means read, but each hides a country: Cuba, Mali, Peru, and Oman in Woman.","id":"w114"},{"level":"hard","groups":[{"c":"Triumph cars","w":["Herald","Stag","Dolomite","Vitesse"]},{"c":"Deer","w":["Hind","Fawn","Roe","Muntjac"]},{"c":"Newspapers","w":["Times","Mirror","Express","Guardian"]},{"c":"Mountain ranges","w":["Alps","Andes","Rockies","Pennines"]}],"cat":"hard","h":"Stag is a deer, Herald is a newspaper and Dolomite sounds like mountains, but they are all Triumph cars, with Vitesse.","id":"w115"},{"level":"hard","groups":[{"c":"Shipping forecast areas","w":["Lundy","Fastnet","Sole","Forth"]},{"c":"Fish","w":["Mackerel","Trout","Halibut","Turbot"]},{"c":"Bridges","w":["Tower","Clifton","Menai","Tay"]},{"c":"Christmas decorations","w":["Cracker","Bauble","Tinsel","Wreath"]}],"cat":"hard","h":"Sole is also a fish and Forth is also a bridge, but the fish and bridge groups already have four clean members each, so both belong to the shipping forecast.","id":"w116"},{"level":"hard","groups":[{"c":"Hidden numbers","w":["Often","Canine","Network","Phone"]},{"c":"___ loss","w":["Weight","Hair","Memory","Hearing"]},{"c":"Dog breeds","w":["Beagle","Boxer","Poodle","Whippet"]},{"c":"Punches","w":["Jab","Hook","Uppercut","Cross"]}],"cat":"hard","h":"Weight hides EIGHT, but it is needed for ___ loss. Canine sounds doggy but hides NINE. Boxer is a dog, not a punch.","id":"w117"},{"level":"hard","groups":[{"c":"The Beatles","w":["John","Paul","George","Ringo"]},{"c":"Thunderbirds pilots","w":["Scott","Virgil","Alan","Gordon"]},{"c":"The Famous Five","w":["Julian","Dick","Anne","Timmy"]},{"c":"Teletubbies","w":["Tinky Winky","Dipsy","Laa-Laa","Po"]}],"cat":"hard","h":"John is also a Tracy brother and George is also one of the Famous Five, but the Beatles need both.","id":"w118"},{"level":"hard","groups":[{"c":"Hidden animals","w":["Scatter","Pigment","Bratwurst","Ramble"]},{"c":"Ways to walk","w":["Hike","Trek","Stroll","Saunter"]},{"c":"Sausages","w":["Cumberland","Chipolata","Merguez","Frankfurter"]},{"c":"Paints","w":["Gouache","Acrylic","Watercolour","Tempera"]}],"cat":"hard","h":"Ramble is a walk, Bratwurst is a sausage and Pigment is paint, but each hides an animal: cat, pig, rat and ram.","id":"w119"},{"level":"hard","groups":[{"c":"Dad's Army","w":["Mainwaring","Godfrey","Frazer","Jones"]},{"c":"Freshwater fish","w":["Carp","Roach","Tench","Pike"]},{"c":"Old units of length","w":["Rod","Pole","Chain","Perch"]},{"c":"Fishing gear","w":["Reel","Float","Bait","Net"]}],"cat":"hard","h":"Pike is in Dad’s Army, Perch is a fish and Rod is fishing gear, but the counting sends each one somewhere else.","id":"w120"}]</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now = () => Date.now();
+const L = {
+  get(k, d) { try { const v = localStorage.getItem('xg.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('xg.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+const GAMES = {
+  gob: { name: 'Gobbledegook', blurb: 'Read the nonsense out loud, faster and faster, until it turns into a real phrase.', modes: ['teams', 'shout', 'potato'], file: 'data/gob.json', letter: 'G' },
+  ding: { name: 'Dingbats', blurb: 'Word pictures. Work out the phrase from how the words are laid out.', modes: ['teams', 'shout', 'potato'], file: 'data/ding.json', letter: 'D' },
+  wall: { name: 'Connecting Wall', blurb: 'Sixteen clues, four groups of four, two and a half minutes. Watch for red herrings.', modes: ['wall'], file: 'data/walls.json', letter: 'W' }
+};
+const MODES = {
+  teams: { name: 'Team turns', blurb: 'One team plays against the clock while another holds the answers.' },
+  shout: { name: 'Shout it out', blurb: 'Everyone plays at once. First to shout the answer wins the point for their team.' },
+  potato: { name: 'Hot potato', blurb: 'Solve it, pass it on. A hidden fuse goes off at a random moment.' },
+  wall: { name: 'Connecting Wall', blurb: 'Each team gets its own wall, then names the four connections.' }
+};
+const HOWTO = {
+  'gob-teams': ['The team playing reads the card out loud, over and over, faster and faster, until someone hears the real phrase.', 'Someone from another team holds the answer phone and judges. Tap Got it for each one cracked, or Pass to skip.', 'When time runs out, the other teams can steal the last card.'],
+  'gob-shout': ['Everyone plays at once. The card goes up on every screen.', 'First person to shout the real phrase wins the point for their team. The host taps who got it.'],
+  'gob-potato': ['Pass the phone round. Read your card out loud until you crack it, then hand it on.', 'The fuse is hidden and random. Whoever is holding it when it goes off gets a boom for their team. Fewest booms wins.'],
+  'ding-teams': ['The team playing works out the phrase from how the words are laid out: position, size, colour, direction, what is missing or crossed out.', 'Another team holds the answers and judges. Got it or Pass.'],
+  'ding-shout': ['Everyone plays at once. First to shout the phrase wins the point for their team.'],
+  'ding-potato': ['Pass the phone round. Crack your dingbat, then hand it on before the hidden fuse goes off.'],
+  'wall-wall': ['Sixteen tiles hide four groups of four. Tap four tiles you think belong together.', 'You have two and a half minutes. Once two groups are found, you get three lives for wrong guesses.', 'Then say what links each group. 1 point per group, 1 per connection, and 2 bonus for all eight.']
+};
+const TEAMCOL = ['var(--t0)', 'var(--t1)', 'var(--t2)', 'var(--t3)'];
+const DEFAULT_TEAMS = ['Sprouts', 'Crackers', 'Puddings', 'Baubles'];
+const DATA = {};
+
+/* ---------- state ---------- */
+let role = null;            // null | 'host' | 'remote' | 'screen' | 'code'
+let view = 'home';          // home | setup | join | play
+let S = null;               // shared game state (host owns it)
+let pick = { game: 'gob' };
+let myTeam = L.get('myteam', null);
+let peek = false;
+let code = null;            // code-mode viewer: { game, i }
+let liveState = 'off';      // off | trying | on | none
+let room = null, db = null, hostSeen = 0, hostId = null, localEnds = 0;
+const ME = Math.random().toString(36).slice(2, 10);
+let audio = null;
+
+const settings = Object.assign({ teams: 2, names: DEFAULT_TEAMS.slice(), mode: 'teams', secs: 60, rounds: 3, steal: true, hide: false }, L.get('settings', {}));
+
+/* ---------- data ---------- */
+async function loadGame(g) {
+  if (DATA[g]) return DATA[g];
+  const el = document.getElementById('data-' + g);
+  if (el) { try { DATA[g] = JSON.parse(el.textContent); return DATA[g]; } catch (e) {} }
+  const r = await fetch(GAMES[g].file);
+  DATA[g] = await r.json();
+  return DATA[g];
+}
+const byId = (g, id) => (DATA[g] || []).find(c => c.id === id);
+
+/* used cards: a pointer into each deck's fixed order, saved here and in the database */
+const DECKV = 2; /* bump to reset every device's used-card counter */
+const ptr = g => L.get('ptr.' + g + '.v' + DECKV, 0);
+function setPtr(g, v) {
+  L.set('ptr.' + g + '.v' + DECKV, v);
+  if (db) { try { db.doc('used/' + g + '-v' + DECKV).set({ ptr: v, at: now() }).catch(() => {}); } catch (e) {} }
+}
+async function syncPtr(g) {
+  if (!db) return;
+  try {
+    const snap = await db.doc('used/' + g + '-v' + DECKV).get();
+    if (snap.exists) { const v = snap.data().ptr | 0; if (v > ptr(g)) L.set('ptr.' + g + '.v' + DECKV, v); }
+  } catch (e) {}
+}
+function drawCard(g) {
+  const deck = DATA[g]; let p = ptr(g);
+  if (p >= deck.length) { p = 0; S.wrapped = true; }
+  setPtr(g, p + 1);
+  return { id: deck[p].id, n: p };
+}
+
+/* ---------- dingbat renderer ---------- */
+const DCOL = { red: '#c8102e', blue: '#1f5fbf', green: '#2e7d4f', gold: '#c48d12', grey: '#8b8b8b' };
+const DSZ = { xs: .42, s: .64, m: 1, l: 1.55, xl: 2.3 };
+function dtok(t) {
+  if (t.gap != null && t.t == null) return '<span class="dg" style="width:' + (+t.gap * .62) + 'em"></span>';
+  const st = [], cl = ['dt'], tf = [];
+  if (t.s && DSZ[t.s]) st.push('font-size:' + DSZ[t.s] + 'em');
+  if (t.c && DCOL[t.c]) st.push('color:' + DCOL[t.c]);
+  const r = +t.rot || 0;
+  if (Math.abs(r) === 90 || r === 270) { st.push('writing-mode:vertical-rl'); if (r !== 90) tf.push('rotate(180deg)'); }
+  else if (r) tf.push('rotate(' + r + 'deg)');
+  if (t.flip === 'h') tf.push('scaleX(-1)');
+  if (t.flip === 'v') tf.push('scaleY(-1)');
+  if (tf.length) st.push('transform:' + tf.join(' '));
+  if (t.x) cl.push('dx'); if (t.u) cl.push('du'); if (t.o) cl.push('do'); if (t.i) cl.push('di');
+  if (t.b) cl.push(t.b === 'circle' ? 'dci' : 'dbx');
+  if (t.sp) cl.push(t.sp === 'wide' ? 'dw' : 'dn');
+  let inner = esc(t.t);
+  if (t.v || t.up) {
+    const ch = [...String(t.t)]; if (t.up) ch.reverse();
+    inner = '<span class="dv">' + ch.map(c => '<span>' + (c === ' ' ? '&nbsp;' : esc(c)) + '</span>').join('') + '</span>';
+  }
+  return '<span class="' + cl.join(' ') + '" style="' + st.join(';') + '">' + inner + '</span>';
+}
+const dingHTML = rows => '<div class="db">' + rows.map(r => Array.isArray(r) ? '<div class="dr">' + r.map(dtok).join('') + '</div>' : '<div class="dhr"></div>').join('') + '</div>';
+
+/* ---------- web live link (outside Claude): PeerJS rooms ---------- */
+const WEB = { peer: null, kind: null, conns: [], host: null, room: null, pin: '', pinOk: false, pinBad: false, wantRemote: false, retries: 0, retryT: 0 };
+const isWeb = () => !(self.claude && self.claude.use) && typeof Peer === 'function';
+const RA = 'ABCDEFGHJKMNPQRSTUVWXYZ';
+function peerOpts() {
+  const q = new URLSearchParams(location.search), o = { debug: 0 };
+  if (q.get('peerhost')) { o.host = q.get('peerhost'); o.port = +(q.get('peerport') || 9000); o.path = q.get('peerpath') || '/'; o.secure = q.get('peersecure') === '1'; }
+  return o;
+}
+function myRoom() {
+  let r = L.get('room', null);
+  if (!r || !/^[A-Z]{4}$/.test(r.code || '')) {
+    r = { code: Array.from({ length: 4 }, () => RA[Math.floor(Math.random() * RA.length)]).join(''), pin: String(1000 + Math.floor(Math.random() * 9000)) };
+    L.set('room', r);
+  }
+  return r;
+}
+function webStop() {
+  clearTimeout(WEB.retryT);
+  if (WEB.peer) { try { WEB.peer.destroy(); } catch (e) {} }
+  Object.assign(WEB, { peer: null, kind: null, conns: [], host: null });
+}
+function webHost() {
+  if (WEB.kind === 'host' && WEB.peer && !WEB.peer.destroyed) return;
+  webStop();
+  const r = myRoom(); WEB.kind = 'host'; WEB.room = r.code; WEB.pin = r.pin;
+  liveState = 'trying';
+  const p = new Peer('xmasg-' + r.code, peerOpts()); WEB.peer = p;
+  p.on('open', () => { WEB.retries = 0; liveState = 'on'; render(); broadcast(); });
+  p.on('connection', c => {
+    WEB.conns.push(c);
+    c.on('data', m => onPeerMsg(c, m));
+    c.on('close', () => { WEB.conns = WEB.conns.filter(x => x !== c); });
+    c.on('error', () => {});
+  });
+  p.on('disconnected', () => { if (WEB.peer === p) { liveState = 'trying'; render(); try { p.reconnect(); } catch (e) {} } });
+  p.on('error', err => {
+    if (WEB.peer !== p) return;
+    if (err && err.type === 'unavailable-id') {
+      /* the code is still held by a closed tab: wait, then try again, and after a few goes pick a new code */
+      try { p.destroy(); } catch (e) {}
+      WEB.peer = null; WEB.kind = null; WEB.retries++;
+      if (WEB.retries > 3) { L.set('room', null); WEB.retries = 0; }
+      WEB.retryT = setTimeout(webHost, 4000);
+    } else if (err && err.type !== 'peer-unavailable') { liveState = 'trying'; render(); }
+  });
+}
+function webJoin(code, pin, wantRemote) {
+  webStop();
+  Object.assign(WEB, { kind: 'guest', room: code, pin: pin || '', pinOk: false, pinBad: false, wantRemote: !!wantRemote });
+  liveState = 'trying';
+  const p = new Peer(peerOpts()); WEB.peer = p;
+  const again = () => { clearTimeout(WEB.retryT); WEB.retryT = setTimeout(connect, 3000); };
+  const connect = () => {
+    if (WEB.peer !== p || p.destroyed) return;
+    if (WEB.host) { try { WEB.host.close(); } catch (e) {} }
+    const c = p.connect('xmasg-' + code, { reliable: true }); WEB.host = c;
+    c.on('open', () => { try { c.send({ t: 'hello', pin: WEB.pin }); } catch (e) {} });
+    c.on('data', m => onPeerMsg(c, m));
+    c.on('close', () => { if (WEB.peer === p && WEB.host === c) { liveState = 'trying'; render(); again(); } });
+    c.on('error', () => {});
+  };
+  p.on('open', connect);
+  p.on('disconnected', () => { if (WEB.peer === p) { try { p.reconnect(); } catch (e) {} } });
+  p.on('error', err => { if (WEB.peer !== p) return; liveState = 'trying'; render(); if (err && err.type === 'peer-unavailable') again(); });
+}
+function onPeerMsg(c, m) {
+  if (!m || typeof m !== 'object') return;
+  if (WEB.kind === 'host') {
+    if (m.t === 'hello') {
+      try { c.send({ t: 'pin', ok: !!m.pin && String(m.pin) === WEB.pin }); if (role === 'host' && S) c.send({ t: 'st', d: stateOut() }); } catch (e) {}
+    } else if (m.t === 'cmd' && String(m.pin) === WEB.pin && role === 'host' && S && typeof m.a === 'string') {
+      apply(m.a, (m.d && typeof m.d === 'object') ? m.d : {}); commit();
+    }
+    return;
+  }
+  if (m.t === 'st') onState(m.d);
+  else if (m.t === 'pin') {
+    WEB.pinOk = !!m.ok;
+    if (WEB.wantRemote) { if (m.ok) role = 'remote'; else { WEB.pinBad = true; role = 'screen'; } }
+    render();
+  }
+}
+
+/* ---------- live link ---------- */
+self.__xg = () => ({ liveState, room: !!room, db: !!db, role, view, claude: !!(self.claude && self.claude.use), web: isWeb(), kind: WEB.kind, pinOk: WEB.pinOk, conns: WEB.conns.length });
+async function initLive() {
+  const c = self.claude;
+  if (!c || !c.use) { liveState = isWeb() ? 'off' : 'none'; render(); return; }
+  try { db = await c.use('db'); } catch (e) { db = null; }
+  try { room = await c.use('room'); } catch (e) { room = null; }
+  if (!room) { liveState = 'none'; render(); return; }
+  try {
+    room.on('st', d => onState(d));
+    room.on('cmd', d => { if (role === 'host' && d && d.to === S?.hid) { apply(d.a, d.d || {}); commit(); } });
+  } catch (e) { room = null; liveState = 'none'; }
+  render();
+}
+function send(topic, data) {
+  if (WEB.kind === 'host') {
+    if (!WEB.peer || !WEB.peer.open) return false;
+    WEB.conns.forEach(c => { if (c.open) { try { c.send({ t: topic, d: data }); } catch (e) {} } });
+    return true;
+  }
+  if (WEB.kind === 'guest') {
+    const c = WEB.host; if (!c || !c.open) return false;
+    try { c.send({ t: topic, a: data.a, d: data.d, pin: WEB.pin }); } catch (e) {}
+    return true;
+  }
+  if (!room) return false;
+  try { const r = room.emit(topic, data); if (r && r.catch) r.catch(() => { if (topic === 'st') { liveState = 'none'; render(); } }); return true; }
+  catch (e) { return false; }
+}
+function stateOut() {
+  const out = Object.assign({}, S, { left: S.endsAt ? Math.max(0, S.endsAt - now()) : 0, sent: now() });
+  delete out.endsAt;
+  return out;
+}
+function broadcast() {
+  if (role !== 'host' || !S) return;
+  if (send('st', stateOut()) && liveState !== 'on') { liveState = 'on'; render(); }
+}
+function onState(d) {
+  if (!d || role === 'host') return;
+  if (role !== 'screen' && role !== 'remote') return;
+  if (hostId && d.hid !== hostId && now() - hostSeen < 8000) return;
+  hostId = d.hid; hostSeen = now();
+  const g = d.game;
+  const apply2 = () => {
+    S = d; localEnds = d.left ? now() + d.left : 0;
+    liveState = 'on'; if (view !== 'play') view = 'play'; render();
+  };
+  if (!DATA[g]) loadGame(g).then(apply2); else apply2();
+}
+setInterval(() => { if (role === 'host' && S && S.phase !== 'over') broadcast(); }, 2000);
+setInterval(() => { if ((role === 'screen' || role === 'remote') && liveState === 'on' && now() - hostSeen > 9000) { liveState = 'trying'; render(); } }, 3000);
+
+/* ---------- sound ---------- */
+function beep(f = 880, d = .12, v = .2) {
+  if (!audio) return;
+  try {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = f; o.type = 'triangle'; g.gain.value = v;
+    o.connect(g); g.connect(audio.destination);
+    o.start(); g.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + d); o.stop(audio.currentTime + d + .02);
+  } catch (e) {}
+}
+function unlockAudio() { if (!audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } }
+function buzz() { beep(160, .7, .35); try { navigator.vibrate && navigator.vibrate([300, 100, 300]); } catch (e) {} }
+
+/* ---------- game logic (host) ---------- */
+function newGame() {
+  const g = pick.game, mode = GAMES[g].modes.includes(settings.mode) ? settings.mode : GAMES[g].modes[0];
+  const n = Math.max(2, Math.min(4, settings.teams | 0));
+  S = {
+    hid: ME, game: g, mode, secs: settings.secs, rounds: settings.rounds, steal: settings.steal,
+    teams: Array.from({ length: n }, (_, i) => ({ name: (settings.names[i] || DEFAULT_TEAMS[i]).slice(0, 18), score: 0, strikes: 0 })),
+    turn: 0, round: 1, phase: 'ready', card: null, revealed: false, log: [], endsAt: 0, wall: null, last: null, wrapped: false, shown: 0
+  };
+}
+function curTeam() { return S.teams[S.turn]; }
+function nextCard() { S.card = drawCard(S.game); S.revealed = false; S.shown++; }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function apply(a, d) {
+  if (!S) return;
+  const t = now();
+  switch (a) {
+    case 'start':
+      if (S.mode === 'wall') {
+        const c = drawCard('wall'), w = byId('wall', c.id);
+        const tiles = []; w.groups.forEach((gr, gi) => gr.w.forEach((x, wi) => tiles.push(gi + '-' + wi)));
+        S.card = c; S.wall = { tiles: shuffle(tiles), found: [], sel: [], lives: null, conn: [null, null, null, null], rev: [false, false, false, false], bad: 0 };
+        S.phase = 'solve'; S.endsAt = t + 150000; S.shown++;
+      } else if (S.mode === 'potato') {
+        nextCard(); S.phase = 'potato'; S.endsAt = t + (35 + Math.random() * 55) * 1000; S.log = [];
+      } else if (S.mode === 'shout') {
+        nextCard(); S.phase = 'shout'; S.endsAt = t + S.secs * 1000; S.log = [];
+      } else {
+        nextCard(); S.phase = 'turn'; S.endsAt = t + S.secs * 1000; S.log = [];
+      }
+      break;
+    case 'got':
+      if (S.phase === 'turn') { curTeam().score++; S.log.push({ id: S.card.id, ok: 1 }); nextCard(); }
+      else if (S.phase === 'potato') { S.log.push({ id: S.card.id, ok: 1 }); nextCard(); }
+      break;
+    case 'pass':
+      if (S.phase === 'turn' || S.phase === 'potato') { S.log.push({ id: S.card.id, ok: 0 }); nextCard(); }
+      break;
+    case 'award':
+      if (S.phase === 'shout' || S.phase === 'reveal') {
+        const k = +d.team; if (S.teams[k]) S.teams[k].score++;
+        S.last = { id: S.card.id, team: k }; S.revealed = true; S.phase = 'reveal'; S.endsAt = 0;
+      }
+      break;
+    case 'nobody':
+      if (S.phase === 'shout') { S.last = { id: S.card.id, team: -1 }; S.revealed = true; S.phase = 'reveal'; S.endsAt = 0; }
+      break;
+    case 'nextcard':
+      if (S.phase === 'reveal') {
+        if (S.shown >= S.rounds * 10) { S.phase = 'over'; break; }
+        nextCard(); S.phase = 'shout'; S.endsAt = t + S.secs * 1000;
+      }
+      break;
+    case 'steal':
+      if (S.phase === 'steal') { const k = +d.team; if (k >= 0 && S.teams[k]) S.teams[k].score++; S.revealed = true; S.phase = 'between'; S.stoleBy = k; }
+      break;
+    case 'strike':
+      if (S.phase === 'boom') { const k = +d.team; if (S.teams[k]) S.teams[k].strikes++; S.phase = 'between'; S.loser = k; }
+      break;
+    case 'reveal': S.revealed = true; break;
+    case 'nextturn':
+      if (S.phase === 'between') {
+        if (S.mode === 'potato') S.round++;
+        else { S.turn = (S.turn + 1) % S.teams.length; if (S.turn === 0) S.round++; }
+        if (S.round > S.rounds) { S.phase = 'over'; } else { S.phase = 'ready'; S.card = null; S.wall = null; S.revealed = false; S.stoleBy = null; }
+      }
+      break;
+    case 'tap': {
+      if (S.phase !== 'solve') break;
+      const w = S.wall, k = d.k; if (w.found.includes(+k.split('-')[0])) break;
+      const i = w.sel.indexOf(k); if (i >= 0) w.sel.splice(i, 1); else if (w.sel.length < 4) w.sel.push(k);
+      if (w.sel.length === 4) {
+        const gs = w.sel.map(x => +x.split('-')[0]);
+        if (gs.every(x => x === gs[0])) {
+          w.found.push(gs[0]); w.sel = []; beep(1046, .15);
+          if (w.found.length === 2 && w.lives == null) w.lives = 3;
+          if (w.found.length === 3) { w.found.push([0, 1, 2, 3].find(x => !w.found.includes(x))); endWall(); }
+        } else {
+          w.sel = []; w.bad = t; beep(220, .25);
+          if (w.lives != null) { w.lives--; if (w.lives <= 0) endWall(); }
+        }
+      }
+      break;
+    }
+    case 'crev':
+      if (S.phase === 'conn') { if (!S.wall.rev) S.wall.rev = [false, false, false, false]; S.wall.rev[+d.g] = true; }
+      break;
+    case 'conn':
+      if (S.phase === 'conn') {
+        S.wall.conn[+d.g] = d.v === '1';
+        if (S.wall.conn.every(x => x !== null)) {
+          const w = S.wall, pts = w.found.length + w.conn.filter(Boolean).length;
+          const bonus = (w.found.length === 4 && w.conn.every(Boolean)) ? 2 : 0;
+          curTeam().score += pts + bonus; S.wallPts = { pts, bonus };
+          S.phase = 'between';
+        }
+      }
+      break;
+    case 'finish': S.phase = 'over'; S.endsAt = 0; break;
+    case 'again': {
+      const keep = S.teams.map(x => x.name), g = S.game, m = S.mode;
+      pick.game = g; settings.mode = m; newGame(); S.teams.forEach((x, i) => x.name = keep[i] || x.name);
+      break;
+    }
+  }
+}
+function endWall() { S.phase = 'conn'; S.endsAt = 0; S.wall.sel = []; }
+
+function tick() {
+  if ((role === 'host' || role === 'code') && S && S.endsAt) {
+    const left = S.endsAt - now();
+    if (left <= 0) {
+      S.endsAt = 0; buzz();
+      if (S.phase === 'turn') { S.phase = (S.steal && S.teams.length > 1) ? 'steal' : 'between'; if (S.phase === 'between') S.revealed = true; }
+      else if (S.phase === 'shout') { S.last = { id: S.card.id, team: -1 }; S.revealed = true; S.phase = 'reveal'; }
+      else if (S.phase === 'potato') { S.phase = 'boom'; S.revealed = true; }
+      else if (S.phase === 'solve') endWall();
+      if (role === 'host') commit(); else render();
+    } else if (left < 5500 && S.phase !== 'potato') {
+      const s = Math.ceil(left / 1000); if (s !== tick.last) { tick.last = s; beep(660, .08, .12); }
+    } else if (S.phase === 'potato') {
+      const s = Math.floor(now() / (left < 12000 ? 350 : 700)); if (s !== tick.last) { tick.last = s; beep(left < 12000 ? 900 : 700, .04, .08); }
+    }
+  }
+  paintTimer();
+}
+setInterval(tick, 200);
+
+function commit() {
+  render(); broadcast();
+}
+
+/* ---------- actions from the UI ---------- */
+function act(a, d) {
+  unlockAudio();
+  if (role === 'remote') { send('cmd', { to: hostId, a, d }); return; }
+  if (role === 'host') { apply(a, d); commit(); }
+  if (role === 'code') { apply(a, d); render(); }
+}
+
+/* ---------- rendering ---------- */
+function teamChips(sel) {
+  return '<div class="scores">' + S.teams.map((t, i) => '<div class="sc' + (sel === i ? ' on' : '') + (myTeam === i && role === 'screen' ? ' me' : '') + '" style="--tc:' + TEAMCOL[i] + '"><span>' + esc(t.name) + (S.mode === 'potato' ? ' · ' + t.strikes + ' boom' + (t.strikes === 1 ? '' : 's') : '') + '</span><b>' + (S.mode === 'potato' ? t.strikes : t.score) + '</b></div>').join('') + '</div>';
+}
+function timerHTML() { return '<div class="tm" id="tm"><i id="tmbar"></i><b id="tmnum"></b></div>'; }
+function paintTimer() {
+  const bar = $('tmbar'), num = $('tmnum'); if (!bar || !S) return;
+  let left = 0, total = 1;
+  if (role === 'host' || role === 'code') left = S.endsAt ? Math.max(0, S.endsAt - now()) : 0;
+  else left = localEnds ? Math.max(0, localEnds - now()) : 0;
+  total = S.phase === 'solve' ? 150000 : S.secs * 1000;
+  if (S.phase === 'potato') { bar.style.width = '100%'; bar.parentNode.classList.add('fuse'); num.textContent = 'Fuse lit'; return; }
+  bar.parentNode.classList.remove('fuse');
+  bar.style.width = Math.min(100, left / total * 100) + '%';
+  bar.parentNode.classList.toggle('low', left > 0 && left < 10000);
+  const s = Math.ceil(left / 1000);
+  num.textContent = left > 0 ? (s >= 60 ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : s + 's') : '';
+}
+
+function answerOf(g, c) {
+  if (!c) return '';
+  if (g === 'wall') return '';
+  return c.a;
+}
+function clueHTML(g, c) {
+  if (!c) return '';
+  if (g === 'gob') return '<div class="gob">' + esc(c.g) + '</div>';
+  if (g === 'ding') return dingHTML(c.rows);
+  return '';
+}
+const canSeeAnswer = () => role === 'remote' || role === 'host' || role === 'code';
+
+function cardBlock(opts = {}) {
+  const c = S.card ? byId(S.game, S.card.id) : null;
+  const ans = answerOf(S.game, c);
+  const showAns = S.revealed || (canSeeAnswer() && (opts.always || peek));
+  let foot = '';
+  if ((role === 'host' || role === 'code') && !S.revealed && ans && !opts.always) foot = '<button class="peek" data-hold="1">Hold to peek at the answer</button>';
+  if (S.game === 'gob' && c && !S.revealed && (role === 'host' || role === 'code') && 'speechSynthesis' in window) foot += '<button class="hear" data-say="1">Hint: hear it read out</button>';
+  return '<div class="card c-' + S.game + '"><div class="meta"><span>' + esc(c?.cat || '') + '</span><span>Card ' + ((S.card?.n ?? 0) + 1) + '</span></div>' +
+    '<div class="clue">' + clueHTML(S.game, c) + '</div>' +
+    '<div class="ans' + (showAns ? ' show' : '') + '">' + (showAns ? esc(ans) : '&nbsp;') + '</div>' + foot + '</div>';
+}
+
+function wallBlock(interactive) {
+  const w = S.wall, c = byId('wall', S.card.id); if (!w || !c) return '';
+  const order = [...w.found.flatMap(g => w.tiles.filter(k => +k.split('-')[0] === g)), ...w.tiles.filter(k => !w.found.includes(+k.split('-')[0]))];
+  const done = S.phase !== 'solve';
+  const tiles = order.map(k => {
+    const [g, i] = k.split('-').map(Number), f = w.found.indexOf(g);
+    const sel = w.sel.includes(k);
+    const missed = done && f < 0;
+    const cls = 'tile' + (f >= 0 ? ' g' + f : '') + (sel ? ' sel' : '') + (missed ? ' miss' : '');
+    const word = c.groups[g].w[i], ln = Math.max(...word.split(' ').map(x => x.length));
+    return '<button class="' + cls + ' l' + (ln > 11 ? 5 : ln > 10 ? 4 : ln > 9 ? 3 : ln > 7 ? 2 : 1) + '"' + (interactive && !done && f < 0 ? ' data-act="tap" data-k="' + k + '"' : ' tabindex="-1"') + '>' + esc(c.groups[g].w[i]) + '</button>';
+  }).join('');
+  let missedRows = '';
+  if (done) {
+    const missedG = [0, 1, 2, 3].filter(g => !w.found.includes(g));
+    missedRows = missedG.map(g => '<div class="mrow">' + c.groups[g].w.map(x => '<span>' + esc(x) + '</span>').join('') + '</div>').join('');
+  }
+  const lives = w.lives != null && !done ? '<div class="lives">Lives: ' + '●'.repeat(Math.max(0, w.lives)) + '<span class="mute">' + '●'.repeat(3 - Math.max(0, w.lives)) + '</span></div>' : '';
+  return '<div class="wall' + (now() - w.bad < 600 ? ' shake' : '') + (done ? ' done' : '') + '">' + (done ? order.filter(k => w.found.includes(+k.split('-')[0])).map(k => tilesFor(k)).join('') : tiles) + '</div>' + lives + (done ? connBlock(c) : '');
+  function tilesFor(k) { const [g, i] = k.split('-').map(Number), f = w.found.indexOf(g), ln = Math.max(...c.groups[g].w[i].split(' ').map(x => x.length)); return '<button class="tile g' + f + ' l' + (ln > 11 ? 5 : ln > 10 ? 4 : ln > 9 ? 3 : ln > 7 ? 2 : 1) + '" tabindex="-1">' + esc(c.groups[g].w[i]) + '</button>'; }
+}
+function connBlock(c) {
+  const w = S.wall;
+  const judge = role === 'remote' || role === 'host' || role === 'code';
+  const rev = w.rev || [false, false, false, false];
+  const rows = [0, 1, 2, 3].map(g => {
+    const f = w.found.indexOf(g), v = w.conn[g];
+    /* hidden until the host reveals or judges it; the remote is the judge's own phone, so it always sees them */
+    const shown = v !== null || rev[g] || role === 'remote' || S.phase !== 'conn';
+    const label = shown ? esc(c.groups[g].c) : '<span class="mute">What links these?</span>';
+    const words = c.groups[g].w.map(esc).join(' · ');
+    let btns = '';
+    if (judge && v === null && S.phase === 'conn') {
+      btns = (rev[g] || role === 'remote')
+        ? '<span class="jb"><button data-act="conn" data-g="' + g + '" data-v="1" class="gold">Right</button><button data-act="conn" data-g="' + g + '" data-v="0">Wrong</button></span>'
+        : '<span class="jb"><button data-act="crev" data-g="' + g + '">Reveal</button></span>';
+    } else if (v !== null) btns = '<b class="mark">' + (v ? '✓' : '✗') + '</b>';
+    return '<div class="crow ' + (f >= 0 ? 'g' + f : 'miss') + '"><div><div class="cl">' + label + '</div><div class="small cw">' + words + (f < 0 ? ' · not found' : '') + '</div></div>' + btns + '</div>';
+  }).join('');
+  return '<div class="conns"><h3>' + (S.phase === 'conn' ? 'Now name the four connections' : 'Connections') + (S.phase === 'conn' && role !== 'remote' ? '<p class="mute small">Say your answer, then tap Reveal to check it.</p>' : '') + '</h3>' + rows + '</div>';
+}
+
+function liveBadge() {
+  let lab = { on: 'Live link on', trying: 'Looking for the game…', none: 'Live link not available here', off: 'Not linked' }[liveState];
+  if (WEB.kind === 'host') lab = liveState === 'on' ? 'Live · room <b class="rcp">' + esc(WEB.room) + '</b>' : 'Opening room ' + esc(WEB.room) + '…';
+  if (WEB.kind === 'guest' && WEB.pinBad && liveState === 'on') lab = 'Live (wrong PIN, player view)';
+  return '<span class="pill"><i class="dot ' + (liveState === 'on' ? 'on' : liveState === 'trying' ? 'wait' : '') + '"></i>' + lab + '</span>';
+}
+function backupCode() {
+  if (!S || !S.card) return '';
+  return GAMES[S.game].letter + (S.card.n + 1);
+}
+
+function render() {
+  const app = $('app'); if (!app) return;
+  const keepScroll = view === 'setup' ? window.scrollY : 0;
+  app.className = 'v-' + view + (role ? ' r-' + role : '');
+  if (view === 'home') app.innerHTML = homeHTML();
+  else if (view === 'setup') app.innerHTML = setupHTML();
+  else if (view === 'join') app.innerHTML = joinHTML();
+  else if (view === 'play') app.innerHTML = playHTML();
+  if (keepScroll) window.scrollTo(0, keepScroll);
+  paintTimer();
+  bindHold();
+  fitDings();
+}
+function fitDings() {
+  document.querySelectorAll('.clue, .ding-art').forEach(box => {
+    const d = box.querySelector('.db'); if (!d) return;
+    d.style.fontSize = '';
+    const cw = box.clientWidth - 12, ch = (box.classList.contains('clue') ? Math.min(box.clientHeight, innerHeight * .45) : 200) - 12;
+    const k = Math.min(1, cw / d.scrollWidth, ch > 60 ? ch / d.scrollHeight : 1);
+    if (k < 1) d.style.fontSize = (parseFloat(getComputedStyle(d).fontSize) * k) + 'px';
+  });
+}
+addEventListener('resize', () => fitDings());
+
+function homeHTML() {
+  const sample = { rows: [[{ t: 'SK' }, { t: 'PIE', c: 'red' }, { t: 'Y' }]] };
+  return '<header class="hero"><h1>Christmas party games</h1><p>' + (isWeb() ? 'Three games for a houseful. One device runs the game, and everyone else opens this page, taps Join a game and types the room code.' : 'Three games for a houseful. One device runs the game. Anything signed in to your Claude account can follow live, and anyone else can follow with a backup code.') + '</p></header>' +
+    '<div class="games">' +
+    '<button class="gcard gc-gob" data-go="gob"><span class="gart">Ooh Won Stew Beer Mill Yen Air</span><h2>Gobbledegook</h2><p>' + GAMES.gob.blurb + '</p></button>' +
+    '<button class="gcard gc-ding" data-go="ding"><span class="gart ding-art">' + dingHTML(sample.rows) + '</span><h2>Dingbats</h2><p>' + GAMES.ding.blurb + '</p></button>' +
+    '<button class="gcard gc-wall" data-go="wall"><span class="gart wall-art">' + Array.from({ length: 16 }, (_, i) => '<i class="' + (i < 4 ? 'g0' : i < 8 ? 'g1' : '') + '"></i>').join('') + '</span><h2>Connecting Wall</h2><p>' + GAMES.wall.blurb + '</p></button>' +
+    '</div>' +
+    '<div class="joinbar"><div><h3>Joining from another phone or the telly?</h3><p class="mute">Follow the game that’s running, or type the backup code shown on the host’s screen.</p></div><button class="gold big" data-nav="join">Join a game</button></div>' +
+    '<p class="mute small foot">Used cards are remembered on the device running the game, so you won’t see repeats when you start again. <button class="linkbtn" data-nav="reset">Reset used cards</button></p>';
+}
+
+function setupHTML() {
+  const g = pick.game, G = GAMES[g];
+  const modes = G.modes.map(m => '<button class="opt" data-set="mode" data-v="' + m + '" aria-pressed="' + (settings.mode === m || (G.modes.length === 1)) + '"><b>' + MODES[m].name + '</b><small>' + MODES[m].blurb + '</small></button>').join('');
+  const n = settings.teams;
+  const names = Array.from({ length: n }, (_, i) => '<label class="tname" style="--tc:' + TEAMCOL[i] + '"><i></i><input id="tn' + i + '" maxlength="18" value="' + esc(settings.names[i] || DEFAULT_TEAMS[i]) + '" data-name="' + i + '"></label>').join('');
+  const left = (DATA[g] ? DATA[g].length - (ptr(g) % DATA[g].length) : 0);
+  const isWall = g === 'wall';
+  const mode = G.modes.includes(settings.mode) ? settings.mode : G.modes[0];
+  return '<div class="bar"><button class="ghost" data-nav="home">Back</button><h1>' + G.name + '</h1>' + liveBadge() + '</div>' +
+    '<div class="setup">' +
+    '<section class="panel stack"><h3>Game</h3>' + (G.modes.length > 1 ? '<div class="opts">' + modes + '</div>' : '<p class="mute">' + MODES.wall.blurb + '</p>') + '</section>' +
+    '<section class="panel stack"><h3>Teams</h3><div class="seg">' + [2, 3, 4].map(k => '<button data-set="teams" data-v="' + k + '" aria-pressed="' + (n === k) + '">' + k + ' teams</button>').join('') + '</div><div class="names">' + names + '</div></section>' +
+    '<section class="panel stack"><h3>Rules</h3>' +
+    (isWall ? '<p class="mute small">2 minutes 30 seconds per wall. After two groups are found you get three lives. 1 point per group, 1 per connection, 2 bonus for the full set.</p>'
+      : (mode === 'potato' ? '<p class="mute small">The fuse is hidden and random, somewhere between 35 and 90 seconds. Whoever is holding the phone when it goes off gets a boom for their team. Fewest booms wins.</p>' :
+        '<div class="row"><span>' + (mode === 'shout' ? 'Seconds per card' : 'Seconds per turn') + '</span><div class="seg">' + (mode === 'shout' ? [20, 30, 45] : [45, 60, 90]).map(k => '<button data-set="secs" data-v="' + k + '" aria-pressed="' + (settings.secs === k) + '">' + k + '</button>').join('') + '</div></div>')) +
+    '<div class="row"><span>' + (mode === 'shout' ? 'Cards' : isWall ? 'Walls per team' : mode === 'potato' ? 'Rounds' : 'Turns per team') + '</span><div class="seg">' + (mode === 'shout' ? [1, 2, 3] : isWall ? [1, 2, 3] : mode === 'potato' ? [3, 5, 8] : [2, 3, 4]).map(k => '<button data-set="rounds" data-v="' + k + '" aria-pressed="' + (settings.rounds === k) + '">' + (mode === 'shout' ? k * 10 : k) + '</button>').join('') + '</div></div>' +
+    (mode === 'teams' ? '<label class="row chk"><span>Other teams can steal the last card</span><input type="checkbox" id="steal" data-set="steal"' + (settings.steal ? ' checked' : '') + '></label>' : '') +
+    '</section>' +
+    '<section class="panel stack"><h3>This device</h3>' +
+    '<label class="row chk"><span>This screen is on show to everyone, so hide answers until revealed</span><input type="checkbox" id="hide" data-set="hide"' + (settings.hide ? ' checked' : '') + '></label>' +
+    (isWeb()
+      ? '<div class="roombox"><p>Everyone else opens this page, taps <b>Join a game</b> and types room code <b class="rc">' + esc(myRoom().code) + '</b>.</p><p class="small">Remote PIN <b class="rc">' + esc(myRoom().pin) + '</b>, for your phone only, so keep it to yourself.</p></div>'
+      : '<p class="mute small">Want answers on your phone and the clues on the telly? Start here on the telly or iPad with this ticked, then on your phone tap Join a game and choose Remote. Anyone else’s phone can follow with the backup code.</p>') +
+    '<p class="mute small">' + (left ? left + ' fresh ' + (isWall ? 'walls' : 'cards') + ' left' : '') + '</p></section>' +
+    '<details class="panel howto"><summary>How to play</summary><ul>' + (HOWTO[g + '-' + mode] || []).map(x => '<li>' + x + '</li>').join('') + '</ul></details>' +
+    '<button class="gold big w100" data-nav="start">Start ' + G.name + '</button>' +
+    '</div>';
+}
+
+function joinHTML() {
+  const teams = S && S.teams ? '<div class="seg">' + S.teams.map((t, i) => '<button data-myteam="' + i + '" aria-pressed="' + (myTeam === i) + '">' + esc(t.name) + '</button>').join('') + '</div>' : '';
+  const code = '<section class="panel stack"><h3>Backup code</h3><p class="mute">Type the code shown on the host’s screen (like G12), then tap Next whenever the host moves on.</p>' +
+    '<div class="row"><input id="codein" class="codein" maxlength="5" placeholder="G12" autocomplete="off" autocapitalize="characters"><button class="gold" data-nav="code">Go</button></div></section>';
+  const live = '<section class="panel stack"><h3>Follow live</h3><p class="mute">Mirrors the clue, timer and scores from the device running the game. Works on any device signed in to the host’s Claude account.</p>' +
+    '<div class="opts"><button class="opt" data-join="screen"><b>Player or big screen</b><small>Clues, timer and scores. No answers.</small></button><button class="opt" data-join="remote"><b>Remote with answers</b><small>For whoever’s judging. Can also tap Got it, Pass and Next.</small></button></div>' + teams + '</section>';
+  const web = '<section class="panel stack"><h3>Follow live</h3><p class="mute">Type the room code shown at the top of the host’s screen.</p>' +
+    '<label class="row fld"><span>Room code</span><input id="roomin" class="codein" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" value="' + esc(L.get('lastroom', '') || '') + '"></label>' +
+    '<label class="row fld"><span>Remote PIN<small class="mute"> only if you’re judging</small></span><input id="pinin" class="codein" maxlength="4" inputmode="numeric" placeholder="1234" autocomplete="off"></label>' +
+    '<div class="opts"><button class="opt" data-wjoin="screen"><b>Player or big screen</b><small>Clues, timer and scores. No answers.</small></button><button class="opt" data-wjoin="remote"><b>Remote with answers</b><small>For whoever’s judging. Needs the PIN from the host’s setup screen.</small></button></div>' + teams + '</section>';
+  const body = isWeb() ? web + code
+    : liveState === 'none'
+    ? '<p class="warn">This device can’t follow live: that needs the host’s Claude login. Use the backup code below instead.</p>' + code
+    : live + code;
+  return '<div class="bar"><button class="ghost" data-nav="home">Back</button><h1>Join a game</h1>' + liveBadge() + '</div><div class="setup">' + body + '</div>';
+}
+
+function playHTML() {
+  if (!S) return waitingHTML();
+  const G = GAMES[S.game];
+  const host = role === 'host', remote = role === 'remote', screen = role === 'screen' || role === 'code';
+  const ctl = host || remote;
+  let top = '<div class="bar"><button class="ghost" data-nav="' + (host ? 'quit' : 'home') + '">' + (host ? 'End' : 'Leave') + '</button><h1>' + G.name + (S.mode === 'wall' ? '' : ' · ' + MODES[S.mode].name) + '</h1>' + (role === 'code' ? '' : liveBadge()) + (host && S.card ? '<span class="pill">Backup code ' + backupCode() + '</span>' : '') + '</div>';
+  const tc = S.teams[S.turn];
+  let body = '';
+  const turnTitle = '<div class="turnt" style="--tc:' + TEAMCOL[S.turn] + '"><i></i>' + esc(tc.name) + '</div>';
+
+  if (S.phase === 'ready') {
+    const msg = S.mode === 'wall' ? 'Wall ' + S.round + ' of ' + S.rounds + '. Gather round the screen.' :
+      S.mode === 'shout' ? 'Everyone plays. Shout the answer out. ' + S.rounds * 10 + ' cards.' :
+        S.mode === 'potato' ? 'Pass the phone round. Solve your card, then hand it on. Don’t be holding it when it goes off.' :
+          'Turn ' + S.round + ' of ' + S.rounds + '. ' + S.secs + ' seconds. Read the clue out loud until you hear it.';
+    body = '<div class="ready">' + (S.mode === 'shout' || S.mode === 'potato' ? '<h2 class="hl">Ready?</h2>' : turnTitle + '<h2 class="hl">You’re up</h2>') + '<p>' + msg + '</p>' +
+      (ctl ? '<button class="gold big" data-act="start">Start</button>' : '<p class="mute">Waiting for the host to start.</p>') + '</div>';
+  } else if (S.phase === 'turn') {
+    body = turnTitle + timerHTML() + cardBlock({ always: remote }) +
+      (ctl ? '<div class="acts"><button class="gold big" data-act="got">Got it</button><button class="big" data-act="pass">Pass</button></div>' : '') +
+      '<p class="mute small center">' + S.log.filter(x => x.ok).length + ' got this turn</p>';
+  } else if (S.phase === 'steal') {
+    const others = S.teams.map((t, i) => i === S.turn ? '' : '<button class="big" style="--tc:' + TEAMCOL[i] + '" data-act="steal" data-team="' + i + '">' + esc(t.name) + ' stole it</button>').join('');
+    body = '<h2 class="hl center">Time’s up! Anyone steal it?</h2>' + cardBlock({ always: remote }) + (ctl ? '<div class="acts col">' + others + '<button class="big" data-act="steal" data-team="-1">No one</button></div>' : '');
+  } else if (S.phase === 'shout') {
+    body = timerHTML() + cardBlock({ always: remote }) +
+      (ctl ? '<div class="acts col"><p class="mute small">Who shouted it first?</p>' + S.teams.map((t, i) => '<button class="big tbtn" style="--tc:' + TEAMCOL[i] + '" data-act="award" data-team="' + i + '">' + esc(t.name) + '</button>').join('') + '<button class="big" data-act="nobody">No one, show it</button></div>' : '');
+  } else if (S.phase === 'reveal') {
+    const who = S.last && S.last.team >= 0 ? esc(S.teams[S.last.team].name) + ' got it' : 'Nobody got that one';
+    body = '<h2 class="hl center">' + who + '</h2>' + cardBlock() + (ctl ? '<div class="acts"><button class="gold big" data-act="nextcard">Next card</button><button class="big" data-act="finish">Finish</button></div>' : '');
+  } else if (S.phase === 'potato') {
+    body = timerHTML() + cardBlock({ always: remote }) + (ctl ? '<div class="acts"><button class="gold big" data-act="got">Got it, pass it on</button><button class="big" data-act="pass">Skip card</button></div>' : '');
+  } else if (S.phase === 'boom') {
+    body = '<div class="boom"><h2>BOOM</h2><p>Who was holding it?</p></div>' + (ctl ? '<div class="acts col">' + S.teams.map((t, i) => '<button class="big tbtn" style="--tc:' + TEAMCOL[i] + '" data-act="strike" data-team="' + i + '">' + esc(t.name) + '</button>').join('') + '</div>' : '') + cardBlock();
+  } else if (S.phase === 'solve') {
+    body = (role === 'code' ? '' : turnTitle) + timerHTML() + wallBlock(ctl || role === 'code') + (screen ? '<p class="mute small center">' + esc(tc.name) + ' are solving on the host’s screen.</p>' : '');
+  } else if (S.phase === 'conn') {
+    body = turnTitle + wallBlock(false);
+  } else if (S.phase === 'between') {
+    let summary = '';
+    if (S.mode === 'wall') summary = S.wallPts ? '<p class="big-num">+' + (S.wallPts.pts + S.wallPts.bonus) + '</p><p class="mute">' + S.wallPts.pts + ' points' + (S.wallPts.bonus ? ' + 2 bonus for the full set' : '') + '</p>' : '';
+    else if (S.mode === 'potato') summary = '<p class="big-num">BOOM</p><p class="mute">' + (S.loser >= 0 ? esc(S.teams[S.loser].name) + ' take a boom.' : '') + '</p>';
+    else {
+      const got = S.log.filter(x => x.ok).length;
+      summary = '<p class="big-num">' + got + '</p><p class="mute">' + (got === 1 ? 'card' : 'cards') + ' for ' + esc(tc.name) + (S.stoleBy >= 0 && S.stoleBy != null ? '. ' + esc(S.teams[S.stoleBy].name) + ' stole the last one.' : '') + '</p>';
+      const logs = S.log.map(x => { const c = byId(S.game, x.id); return c ? '<li class="' + (x.ok ? 'ok' : '') + '"><span>' + (S.game === 'gob' ? esc(c.g) : '') + '</span><b>' + esc(c.a) + '</b></li>' : ''; }).join('');
+      if (logs) summary += '<ul class="log">' + logs + '</ul>';
+    }
+    if (S.mode === 'wall') { summary += wallBlock(false); const wc = byId('wall', S.card.id); if (wc && wc.h) summary += '<p class="herr"><b>Red herrings:</b> ' + esc(wc.h) + '</p>'; }
+    const nextName = S.teams[(S.turn + 1) % S.teams.length].name;
+    body = '<div class="ready">' + (S.mode === 'potato' ? '' : turnTitle) + summary + (ctl ? '<button class="gold big" data-act="nextturn">' + ((S.mode === 'potato' ? S.round >= S.rounds : (S.turn + 1) % S.teams.length === 0 && S.round >= S.rounds) ? 'See the final scores' : (S.mode === 'potato' ? 'Next round' : 'Over to ' + esc(nextName))) + '</button>' : '') + '</div>';
+  } else if (S.phase === 'over') {
+    const ranked = S.teams.map((t, i) => ({ t, i })).sort((a, b) => S.mode === 'potato' ? a.t.strikes - b.t.strikes : b.t.score - a.t.score);
+    const best = S.mode === 'potato' ? ranked[0].t.strikes : ranked[0].t.score;
+    const winners = ranked.filter(x => (S.mode === 'potato' ? x.t.strikes : x.t.score) === best);
+    body = '<div class="ready"><h2 class="hl">' + (winners.length > 1 ? 'It’s a draw!' : esc(winners[0].t.name) + ' win!') + '</h2>' +
+      '<ol class="final">' + ranked.map(x => '<li style="--tc:' + TEAMCOL[x.i] + '"><i></i><span>' + esc(x.t.name) + '</span><b>' + (S.mode === 'potato' ? x.t.strikes + ' booms' : x.t.score) + '</b></li>').join('') + '</ol>' +
+      (ctl ? '<div class="acts"><button class="gold big" data-act="again">Play again</button><button class="big" data-nav="quit">Pick another game</button></div>' : '') + '</div>';
+  }
+  const scores = (S.phase === 'over' || role === 'code') ? '' : teamChips(S.mode === 'shout' || S.mode === 'potato' ? -1 : S.turn);
+  let foot = '';
+  if (S.wrapped && host) foot += '<p class="mute small center">You’ve been through every card once, so it has started from the top again.</p>';
+  if (role === 'code') foot += '<div class="acts"><button class="big" data-nav="cprev">Back ' + (S.game === 'wall' ? 'a wall' : 'a card') + '</button><button class="gold big" data-nav="cnext">Next ' + (S.game === 'wall' ? 'wall' : 'card') + '</button></div><p class="mute small center">Backup code mode: tap Next when the host does. Now on ' + GAMES[S.game].letter + (code.i + 1) + '</p>';
+  if (role === 'screen' && S.teams) foot += '<div class="mt"><p class="mute small center">Tap your team to highlight it</p><div class="seg center">' + S.teams.map((t, i) => '<button data-myteam="' + i + '" aria-pressed="' + (myTeam === i) + '">' + esc(t.name) + '</button>').join('') + '</div></div>';
+  return top + '<main class="play p-' + S.phase + ' gm-' + S.game + '">' + body + '</main>' + scores + foot;
+}
+function waitingHTML() {
+  return '<div class="bar"><button class="ghost" data-nav="home">Leave</button><h1>Waiting for the game</h1>' + liveBadge() + '</div>' +
+    '<div class="ready"><h2 class="hl">Waiting…</h2><p>' + (liveState === 'none' ? 'Live linking isn’t available on this device. Go back and use the backup code from the host’s screen.' : 'Once the host starts a game, it’ll appear here by itself.') + '</p><button class="big" data-nav="join">Use a backup code instead</button></div>';
+}
+
+/* ---------- hold to peek ---------- */
+function bindHold() {
+  document.querySelectorAll('[data-hold]').forEach(b => {
+    const on = e => { e.preventDefault(); peek = true; const a = b.parentNode.querySelector('.ans'); const c = byId(S.game, S.card.id); if (a && c) { a.textContent = c.a; a.classList.add('show'); } };
+    const off = () => { peek = false; const a = b.parentNode.querySelector('.ans'); if (a && !S.revealed) { a.innerHTML = '&nbsp;'; a.classList.remove('show'); } };
+    b.addEventListener('pointerdown', on); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, off));
+    b.addEventListener('contextmenu', e => e.preventDefault());
+  });
+}
+
+/* ---------- navigation and settings ---------- */
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button,[data-myteam]'); if (!t) return;
+  if (t.dataset.hold) return;
+  if (t.dataset.say) { try { const c = byId(S.game, S.card.id); const u = new SpeechSynthesisUtterance(c.g); u.lang = 'en-GB'; u.rate = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (err) {} return; }
+  unlockAudio();
+  if (t.dataset.go) { if (isWeb()) webHost(); pick.game = t.dataset.go; if (!GAMES[pick.game].modes.includes(settings.mode)) settings.mode = GAMES[pick.game].modes[0]; view = 'setup'; render(); await loadGame(pick.game); await syncPtr(pick.game); render(); window.scrollTo(0, 0); return; }
+  if (t.dataset.set) {
+    const k = t.dataset.set;
+    if (k === 'steal' || k === 'hide') return;
+    settings[k] = isNaN(+t.dataset.v) ? t.dataset.v : +t.dataset.v; L.set('settings', settings); render(); return;
+  }
+  if (t.dataset.myteam != null) { myTeam = +t.dataset.myteam; L.set('myteam', myTeam); render(); return; }
+  if (t.dataset.wjoin) {
+    const rc = ($('roomin').value || '').trim().toUpperCase().replace(/[^A-Z]/g, ''), pin = ($('pinin') ? $('pinin').value : '').trim();
+    if (rc.length !== 4) { $('roomin').value = ''; $('roomin').placeholder = 'Four letters'; $('roomin').focus(); return; }
+    if (t.dataset.wjoin === 'remote' && !/^\d{4}$/.test(pin)) { $('pinin').value = ''; $('pinin').placeholder = 'Four-digit PIN'; $('pinin').focus(); return; }
+    L.set('lastroom', rc);
+    webJoin(rc, t.dataset.wjoin === 'remote' ? pin : '', t.dataset.wjoin === 'remote');
+    role = 'screen'; view = 'play'; render(); return;
+  }
+  if (t.dataset.join) {
+    role = t.dataset.join; view = 'play';
+    if (liveState !== 'none') liveState = 'trying';
+    render(); return;
+  }
+  if (t.dataset.act) { act(t.dataset.act, Object.assign({}, t.dataset)); return; }
+  const nav = t.dataset.nav; if (!nav) return;
+  if (nav === 'home') { if (role !== 'host') { if (WEB.kind === 'guest') webStop(); role = null; S = null; liveState = isWeb() ? 'off' : liveState; } view = 'home'; code = null; render(); window.scrollTo(0, 0); }
+  else if (nav === 'join') { view = 'join'; role = null; render(); }
+  else if (nav === 'start') {
+    await loadGame(pick.game); await syncPtr(pick.game);
+    if (isWeb()) webHost();
+    role = 'host'; newGame(); view = 'play'; render(); broadcast(); window.scrollTo(0, 0);
+  }
+  else if (nav === 'quit') { if (role === 'host' && S) { S.phase = 'over'; broadcast(); } role = null; S = null; view = 'home'; render(); }
+  else if (nav === 'reset') { Object.keys(GAMES).forEach(g => setPtr(g, 0)); t.textContent = 'Done, all cards are fresh again'; }
+  else if (nav === 'code') {
+    const v = ($('codein').value || '').trim().toUpperCase(); const m = v.match(/^([GDW])\s*(\d+)$/);
+    if (!m) { $('codein').value = ''; $('codein').placeholder = 'Try G12'; return; }
+    const g = Object.keys(GAMES).find(k => GAMES[k].letter === m[1]);
+    await loadGame(g); role = 'code'; code = { game: g, i: Math.max(0, (+m[2] - 1) % DATA[g].length) }; codeState(); view = 'play'; render();
+  }
+  else if (nav === 'cnext' || nav === 'cprev') { const n = DATA[code.game].length; code.i = (code.i + (nav === 'cnext' ? 1 : n - 1)) % n; codeState(); render(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.set === 'steal' || t.dataset.set === 'hide') { settings[t.dataset.set] = t.checked; L.set('settings', settings); }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.name != null) { settings.names[+t.dataset.name] = t.value; L.set('settings', settings); }
+});
+function codeState() {
+  const g = code.game, c = DATA[g][code.i];
+  S = { hid: 'code', game: g, mode: g === 'wall' ? 'wall' : 'teams', secs: 60, rounds: 1, teams: [{ name: 'Team', score: 0, strikes: 0 }], turn: 0, round: 1, phase: g === 'wall' ? 'solve' : 'turn', card: { id: c.id, n: code.i }, revealed: false, log: [], endsAt: 0, shown: 1 };
+  if (g === 'wall') { const tiles = []; c.groups.forEach((gr, gi) => gr.w.forEach((x, wi) => tiles.push(gi + '-' + wi))); S.wall = { tiles: shuffle(tiles), found: [], sel: [], lives: null, conn: [null, null, null, null], rev: [false, false, false, false], bad: 0 }; S.endsAt = now() + 150000; }
+}
+
+/* ---------- keep the game through a page update ---------- */
+const snap = () => ({ role, view, S, pick, code });
+window.claude?.hot?.snapshot?.(snap);
+const boot = async d => {
+  if (d && d.view) {
+    role = d.role; view = d.view; S = d.S; pick = d.pick || pick; code = d.code;
+    const games = new Set([pick.game, S?.game, code?.game].filter(Boolean));
+    for (const g of games) await loadGame(g);
+  }
+  render(); initLive();
+};
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
+
+<style>
+.hero{padding:18px 0 22px;max-width:760px}
+.hero h1{font-size:clamp(36px,7vw,60px);font-weight:900;letter-spacing:-.5px}
+.hero p{font-size:17px;color:var(--mute);margin:12px 0 0}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.gcard{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:8px;padding:22px;border-radius:26px;background:var(--card);color:var(--cink);min-height:270px;position:relative;overflow:hidden}
+.gcard h2{font-size:34px;font-weight:900;margin-top:auto}
+.gcard p{margin:0;color:#5b4448;max-width:34ch}
+.gart{font:800 26px/1.1 Rubik,sans-serif;color:#7c1329;max-width:12ch}
+.gc-ding{background:#fff}
+.gc-wall{background:#1f3c88;color:#fff}.gc-wall p{color:#cdd7f5}
+.ding-art .db{font-size:40px;color:var(--cink)}
+.wall-art{display:grid;grid-template-columns:repeat(4,38px);gap:5px}
+.wall-art i{height:26px;border-radius:6px;background:#dfe7ff}.wall-art i.g0{background:var(--t0)}.wall-art i.g1{background:var(--t1)}
+.joinbar{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:18px;padding:20px;border-radius:22px;background:var(--deep)}
+.joinbar h3{font-size:20px}.joinbar p{margin:6px 0 0}
+.foot{margin-top:18px}.linkbtn{background:none;min-height:0;padding:0;color:var(--gold);text-decoration:underline;font-weight:600}
+</style>
+
+<style>
+.setup{display:grid;gap:14px;max-width:760px;margin:0 auto}
+.setup h3{font-size:18px}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.opt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;border:2px solid transparent;padding:14px 16px}
+.opt small{font-weight:400;color:var(--mute);font-size:13px;line-height:1.35}
+.opt[aria-pressed=true],.seg [aria-pressed=true]{border-color:var(--gold);background:rgba(243,193,75,.18)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg button{border:2px solid transparent;min-width:64px}
+.seg.center{justify-content:center}
+.names{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.tname{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border-radius:14px;padding:6px 12px}
+.tname i,.turnt i,.final i{width:16px;height:16px;border-radius:50%;background:var(--tc);flex:none}
+.tname input{background:transparent;border:0;min-height:40px;font-size:17px;font-weight:600;width:100%}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.chk{flex-wrap:nowrap}.chk span{flex:1}.chk input{width:26px;height:26px;accent-color:var(--gold);flex:none}
+.codein{width:140px;min-height:52px;border-radius:14px;border:0;padding:8px 14px;font:800 24px Rubik,sans-serif;letter-spacing:2px;text-transform:uppercase;text-align:center;color:var(--cink);background:#fff}
+.howto summary{font:700 18px Rubik,sans-serif;cursor:pointer;min-height:32px}.howto ul{margin:10px 0 0;padding-left:20px;display:grid;gap:6px}.howto li{color:var(--mute)}
+.warn{background:rgba(243,193,75,.16);border:2px solid var(--gold);padding:12px 14px;border-radius:14px;margin:0}
+</style>
+
+<style>
+.play{display:grid;gap:14px;max-width:980px;margin:0 auto}
+.center{text-align:center;justify-content:center}
+.turnt{display:flex;align-items:center;justify-content:center;gap:10px;font:800 22px Rubik,sans-serif}
+.turnt i{width:20px;height:20px}
+.hl{font-size:clamp(34px,7vw,64px);font-weight:900}
+.ready{display:grid;gap:14px;justify-items:center;text-align:center;padding:28px 0}
+.ready p{max-width:46ch;font-size:18px;margin:0}
+.big-num{font:900 clamp(64px,14vw,120px)/1 Rubik,sans-serif!important;color:var(--gold)}
+.tm{position:relative;height:42px;border-radius:99px;background:rgba(0,0,0,.25);overflow:hidden}
+.tm i{position:absolute;inset:0 auto 0 0;background:var(--gold);transition:width .2s linear;border-radius:99px}
+.tm b{position:absolute;inset:0;display:grid;place-items:center;font:800 20px Rubik,sans-serif;color:var(--cink);mix-blend-mode:normal}
+.tm.low i{background:#ff6b5b}
+.tm.fuse i{background:repeating-linear-gradient(90deg,#ff9466 0 18px,#f3c14b 18px 36px);animation:fuse 1s linear infinite}
+@keyframes fuse{to{background-position:36px 0}}
+.card{background:var(--card);color:var(--cink);border-radius:28px;padding:22px 20px 20px;min-height:min(52vh,460px);display:flex;flex-direction:column;gap:14px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.card.c-ding{background:#fff}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:#8a6f72;font-weight:600}
+.clue{flex:1;display:grid;place-items:center;padding:8px 0}
+.gob{font:800 clamp(32px,7.4vw,68px)/1.12 Rubik,sans-serif;letter-spacing:-.3px;max-width:18ch;margin:0 auto;overflow-wrap:break-word}
+.ans{font:800 clamp(22px,4vw,34px)/1.15 Rubik,sans-serif;color:#7c1329;min-height:1.2em;opacity:0;transition:opacity .15s}
+.ans.show{opacity:1}
+.hear{align-self:center;background:transparent;border:2px solid #e3d4cc;color:#5b4448;font-size:14px;min-height:40px;padding:6px 14px}
+.peek{font-size:15px;min-height:44px;padding:8px 18px;align-self:center;background:#241417;color:#fff;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.acts.col{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.acts p{grid-column:1/-1;margin:0;text-align:center}
+.tbtn{background:color-mix(in srgb,var(--tc) 28%,transparent);border:2px solid var(--tc)}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px;max-width:980px;margin:16px auto 0}
+.sc{background:var(--deep);border-radius:16px;padding:10px 14px;border:3px solid transparent;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sc span{font-weight:600;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc b{font:700 32px/1 Rubik,sans-serif;color:var(--tc);font-variant-numeric:tabular-nums;min-width:1.2em;text-align:right}
+.sc.on{border-color:var(--tc)}
+.sc.me{box-shadow:0 0 0 3px #fff inset}
+.log{list-style:none;padding:0;margin:0;display:grid;gap:6px;width:100%;max-width:640px;text-align:left}
+.log li{display:flex;justify-content:space-between;gap:12px;background:rgba(0,0,0,.18);padding:8px 12px;border-radius:12px;font-size:15px;color:var(--mute)}
+.log li b{color:#fff;text-align:right}.log li.ok b{color:var(--gold)}
+.final{list-style:none;padding:0;margin:0;display:grid;gap:8px;width:min(100%,520px)}
+.final li{display:flex;align-items:center;gap:12px;background:var(--deep);padding:14px 18px;border-radius:16px;font:700 20px Rubik,sans-serif}
+.final li span{flex:1;text-align:left}.final li b{color:var(--tc);font-size:28px}
+.boom{text-align:center}.boom h2{font:900 clamp(80px,18vw,170px)/1 Rubik,sans-serif;color:#ff9466;animation:pop .4s ease-out}
+@keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}
+.mt{margin-top:16px}
+</style>
+
+<style>
+.db{width:max-content;font:800 clamp(34px,8vw,76px)/1.15 Rubik,sans-serif;display:flex;flex-direction:column;align-items:center;gap:.12em;color:var(--cink);letter-spacing:.02em}
+.dr{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;white-space:pre}
+.dt{display:inline-block;line-height:1.1}
+.dg{display:inline-block}
+.dhr{width:min(80%,520px);height:.07em;background:currentColor;border-radius:9px}
+.dv{display:inline-flex;flex-direction:column;align-items:center;line-height:.98}
+.dx{text-decoration:line-through;text-decoration-thickness:.09em;text-decoration-color:#c8102e}
+.du{text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.12em}
+.do{text-decoration:overline;text-decoration-thickness:.07em}
+.di{font-style:italic}
+.dbx{border:.07em solid currentColor;padding:.05em .2em;border-radius:.08em}
+.dci{border:.07em solid currentColor;padding:.15em .3em;border-radius:50%}
+.dw{letter-spacing:.45em;margin-right:-.45em}
+.dn{letter-spacing:-.06em}
+</style>
+
+<style>
+.wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tile{min-height:clamp(64px,12vw,104px);border-radius:12px;background:#dfe7ff;color:#13235a;font:700 clamp(14px,3.6vw,24px)/1.15 Rubik,sans-serif;padding:6px 4px;overflow-wrap:break-word;transition:background .15s,transform .1s}
+.tile.l2{font-size:clamp(13px,3.2vw,22px)}.tile.l3{font-size:clamp(11.5px,2.8vw,20px)}.tile.l4{font-size:clamp(10.5px,2.45vw,18px)}.tile.l5{font-size:clamp(9.5px,2.25vw,17px);padding:6px 2px;letter-spacing:-.01em}
+.tile.sel{background:#2b56d1;color:#fff;transform:scale(.97)}
+.tile.g0{background:var(--t0);color:var(--cink)}.tile.g1{background:var(--t1);color:var(--cink)}.tile.g2{background:var(--t2);color:var(--cink)}.tile.g3{background:var(--t3);color:var(--cink)}
+.wall.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.lives{text-align:center;font:800 20px Rubik,sans-serif;letter-spacing:4px}
+.mrow{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mrow span{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 6px;text-align:center;font:700 15px Rubik,sans-serif;color:var(--mute)}
+.roombox{background:rgba(243,193,75,.12);border:1px solid rgba(243,193,75,.45);border-radius:14px;padding:12px 14px;display:grid;gap:6px}
+.fld{justify-content:space-between;align-items:center;gap:10px;flex-wrap:nowrap}.fld>span{font-weight:600;display:grid}.fld>span small{font-weight:400}.fld input{flex:none;width:150px}
+.rcp{font:800 1.35em/1 Rubik,sans-serif;letter-spacing:.08em;color:var(--gold);margin-left:4px}
+.roombox .rc{font:800 1.25em/1 Rubik,sans-serif;letter-spacing:.08em;color:var(--gold)}
+.conns{display:grid;gap:8px;margin-top:8px}
+.conns h3{font-size:20px;text-align:center;margin-bottom:4px}
+.crow{text-align:left;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.1);border-left:8px solid #888}
+.crow.g0{border-color:var(--t0)}.crow.g1{border-color:var(--t1)}.crow.g2{border-color:var(--t2)}.crow.g3{border-color:var(--t3)}
+.cl{font:700 18px Rubik,sans-serif}.cw{color:var(--mute)}
+.jb{display:flex;gap:6px;flex:none}.jb button{min-height:44px;padding:8px 12px}
+.mark{font-size:26px;color:var(--gold)}
+.herr{max-width:60ch;color:var(--mute);font-size:15px;margin:4px auto 0;text-align:left}.herr b{color:#fff}
+</style>
+
+<style>
+/* big screens: telly, iPad landscape */
+@media (min-width:1000px) and (orientation:landscape){
+  .play{max-width:1180px;gap:10px}
+  .card{min-height:44vh}
+  .bar{margin-bottom:8px}
+  .tile.l1,.tile.l2,.tile.l3,.tile.l4,.tile.l5{font-size:clamp(16px,1.6vw,24px)}
+  .gob{font-size:clamp(56px,6vw,96px);max-width:20ch}
+  .db{font-size:clamp(60px,6.5vw,110px)}
+  .tile{min-height:13vh;font-size:clamp(20px,2vw,30px)}
+}
+.r-screen .play,.r-code .play{max-width:1180px}
+</style>
+</body>
+</html>
