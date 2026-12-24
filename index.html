@@ -158,6 +158,23 @@ const dingHTML = rows => '<div class="db">' + rows.map(r => Array.isArray(r) ? '
 const WEB = { peer: null, kind: null, conns: [], host: null, room: null, pin: '', pinOk: false, pinBad: false, wantRemote: false, retries: 0, retryT: 0 };
 const isWeb = () => !(self.claude && self.claude.use) && typeof Peer === 'function';
 const RA = 'ABCDEFGHJKMNPQRSTUVWXYZ';
+function devLabel() {
+  const u = navigator.userAgent || '';
+  if (/SMART-TV|SmartTV|Tizen|Web0S|webOS|BRAVIA|GoogleTV|Android TV|AFT[A-Z]|CrKey|HbbTV|NetCast|Roku/i.test(u)) return 'TV';
+  if (/iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) return 'iPad';
+  if (/iPhone|iPod/.test(u)) return 'iPhone';
+  if (/Android/.test(u)) return /Mobile/.test(u) ? 'Android phone' : 'Android tablet';
+  if (/Windows|Macintosh|CrOS|Linux/.test(u)) return 'Computer';
+  return 'Device';
+}
+const devName = d => /^(TV|iPad|iPhone|Android)/.test(d) ? d : d.toLowerCase();
+const DEVICON = { TV: '📺', iPad: '📱', iPhone: '📱', 'Android phone': '📱', 'Android tablet': '📱', Computer: '💻', Device: '📱' };
+function sayHello(c) {
+  try {
+    c.send({ t: 'hello', pin: WEB.pin, dev: devLabel(), name: L.get('myname', '') || '', kind: WEB.wantRemote ? 'remote' : role });
+    if (role === 'team' && myTeam != null) c.send({ t: 'claim', team: myTeam });
+  } catch (e) {}
+}
 function peerOpts() {
   const q = new URLSearchParams(location.search), o = { debug: 0 };
   if (q.get('peerhost')) { o.host = q.get('peerhost'); o.port = +(q.get('peerport') || 9000); o.path = q.get('peerpath') || '/'; o.secure = q.get('peersecure') === '1'; }
@@ -171,6 +188,18 @@ function myRoom() {
   }
   return r;
 }
+function stageText() {
+  const rc = esc(WEB.room || '');
+  switch (WEB.stage) {
+    case 'unsupported': return '<b>This browser can’t link up live.</b> Many TV browsers can’t. Open the game on a phone, tablet or laptop instead and put it on the TV, or use the backup code below.';
+    case 'service': return 'Connecting to the game service…';
+    case 'service-down': return 'Can’t reach the game service. Check this device is online. Trying again…';
+    case 'linking': return 'Found the service. Linking to room ' + rc + '…';
+    case 'nohost': return '<b>Can’t find room ' + rc + '.</b> Check the code, and that the host’s screen says “Live · room ' + rc + '”. Trying again every few seconds…';
+    case 'stuck': return '<b>Found room ' + rc + ' but can’t link to it.</b> Put both devices on the same Wi-Fi. If one is a TV browser, it may not support live linking: use a phone, tablet or laptop instead.';
+    default: return 'Once the host starts a game, it’ll appear here by itself.';
+  }
+}
 function webStop() {
   clearTimeout(WEB.retryT);
   if (WEB.peer) { try { WEB.peer.destroy(); } catch (e) {} }
@@ -181,7 +210,10 @@ function webHost() {
   webStop();
   const r = myRoom(); WEB.kind = 'host'; WEB.room = r.code; WEB.pin = r.pin;
   liveState = 'trying';
-  const p = new Peer('xmasg-' + r.code, peerOpts()); WEB.peer = p;
+  if (!canLink()) { WEB.hostBad = true; return; }
+  let p;
+  try { p = new Peer('xmasg-' + r.code, peerOpts()); } catch (e) { WEB.hostBad = true; return; }
+  WEB.peer = p;
   p.on('open', () => { WEB.retries = 0; liveState = 'on'; render(); broadcast(); });
   p.on('connection', c => {
     WEB.conns.push(c);
@@ -201,30 +233,51 @@ function webHost() {
     } else if (err && err.type !== 'peer-unavailable') { liveState = 'trying'; render(); }
   });
 }
+const canLink = () => typeof RTCPeerConnection === 'function' || typeof webkitRTCPeerConnection === 'function';
+function setStage(st) { if (WEB.stage !== st) { WEB.stage = st; WEB.stageAt = Date.now(); render(); } }
 function webJoin(code, pin, wantRemote) {
   webStop();
-  Object.assign(WEB, { kind: 'guest', room: code, pin: pin || '', pinOk: false, pinBad: false, wantRemote: !!wantRemote });
+  Object.assign(WEB, { kind: 'guest', room: code, pin: pin || '', pinOk: false, pinBad: false, wantRemote: !!wantRemote, stage: 'service', stageAt: Date.now() });
   liveState = 'trying';
-  const p = new Peer(peerOpts()); WEB.peer = p;
+  if (!canLink()) { WEB.stage = 'unsupported'; return; }
+  let p;
+  try { p = new Peer(peerOpts()); } catch (e) { WEB.stage = 'unsupported'; return; }
+  WEB.peer = p;
   const again = () => { clearTimeout(WEB.retryT); WEB.retryT = setTimeout(connect, 3000); };
   const connect = () => {
     if (WEB.peer !== p || p.destroyed) return;
     if (WEB.host) { try { WEB.host.close(); } catch (e) {} }
+    setStage('linking');
     const c = p.connect('xmasg-' + code, { reliable: true }); WEB.host = c;
-    c.on('open', () => { try { c.send({ t: 'hello', pin: WEB.pin }); if (role === 'team' && myTeam != null) c.send({ t: 'claim', team: myTeam }); } catch (e) {} });
+    clearTimeout(WEB.stuckT); WEB.stuckT = setTimeout(() => { if (WEB.host === c && !c.open) setStage('stuck'); }, 15000);
+    c.on('open', () => sayHello(c));
     c.on('data', m => onPeerMsg(c, m));
     c.on('close', () => { if (WEB.peer === p && WEB.host === c) { liveState = 'trying'; render(); again(); } });
     c.on('error', () => {});
   };
   p.on('open', connect);
   p.on('disconnected', () => { if (WEB.peer === p) { try { p.reconnect(); } catch (e) {} } });
-  p.on('error', err => { if (WEB.peer !== p) return; liveState = 'trying'; render(); if (err && err.type === 'peer-unavailable') again(); });
+  p.on('error', err => {
+    if (WEB.peer !== p) return;
+    liveState = 'trying';
+    const t = err && err.type;
+    if (t === 'peer-unavailable') { setStage('nohost'); again(); }
+    else if (t === 'browser-incompatible') setStage('unsupported');
+    else if (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed') { setStage('service-down'); again(); }
+    else render();
+  });
 }
 function onPeerMsg(c, m) {
   if (!m || typeof m !== 'object') return;
   if (WEB.kind === 'host') {
     if (m.t === 'hello') {
-      try { c.send({ t: 'pin', ok: !!m.pin && String(m.pin) === WEB.pin }); if (role === 'host' && S) c.send({ t: 'st', d: stateOut() }); } catch (e) {}
+      c.dev = typeof m.dev === 'string' ? m.dev.slice(0, 24) : 'Device';
+      c.who = typeof m.name === 'string' ? m.name.trim().slice(0, 20) : '';
+      c.kind = ['team', 'screen', 'remote'].includes(m.kind) ? m.kind : 'screen';
+      const ok = !!m.pin && String(m.pin) === WEB.pin;
+      if (c.kind === 'remote' && !ok) c.kind = 'screen';
+      try { c.send({ t: 'pin', ok }); } catch (e) {}
+      if (role === 'host' && S) commit();
     } else if (m.t === 'claim') {
       const k = +m.team; c.team = (S && S.teams && S.teams[k]) ? k : null; if (role === 'host' && S) commit();
     } else if (m.t === 'cmd' && role === 'host' && S && typeof m.a === 'string') {
@@ -235,7 +288,7 @@ function onPeerMsg(c, m) {
     }
     return;
   }
-  if (m.t === 'st') onState(m.d);
+  if (m.t === 'st') { if (WEB.stage !== 'linked') { WEB.stage = 'linked'; clearTimeout(WEB.stuckT); } onState(m.d); }
   else if (m.t === 'pin') {
     WEB.pinOk = !!m.ok;
     if (WEB.wantRemote) { if (m.ok) role = 'remote'; else { WEB.pinBad = true; role = 'screen'; } }
@@ -275,10 +328,16 @@ function send(topic, data) {
 function phones() {
   const n = (S && S.teams) ? S.teams.map(() => 0) : [];
   WEB.conns.forEach(c => { if (c.open && c.team != null && n[c.team] != null) n[c.team]++; });
+  if (S && S.hostTeam != null && n[S.hostTeam] != null) n[S.hostTeam]++;
   return n;
 }
+function devices() {
+  const list = WEB.conns.filter(c => c.open && c.dev).map(c => ({ dev: c.dev, who: c.who || '', kind: c.kind || 'screen', team: c.team == null ? null : c.team }));
+  list.unshift({ dev: devLabel(), who: 'Host', kind: 'host', team: S && S.hostTeam != null ? S.hostTeam : null });
+  return list;
+}
 function stateOut() {
-  const out = Object.assign({}, S, { left: S.endsAt ? Math.max(0, S.endsAt - now()) : 0, sent: now(), phones: WEB.kind === 'host' ? phones() : null });
+  const out = Object.assign({}, S, { left: S.paused ? 0 : (S.endsAt ? Math.max(0, S.endsAt - now()) : 0), sent: now(), phones: WEB.kind === 'host' ? phones() : null, devs: WEB.kind === 'host' ? devices() : null, room: WEB.kind === 'host' ? WEB.room : null });
   delete out.endsAt;
   return out;
 }
@@ -293,7 +352,7 @@ function onState(d) {
   hostId = d.hid; hostSeen = now();
   const g = d.game;
   const apply2 = () => {
-    S = d; localEnds = d.left ? now() + d.left : 0;
+    S = d; localEnds = (d.left && !d.paused) ? now() + d.left : 0;
     liveState = 'on'; if (view !== 'play') view = 'play'; render();
   };
   if (!DATA[g]) loadGame(g).then(apply2); else apply2();
@@ -321,18 +380,32 @@ function newGame() {
   S = {
     hid: ME, game: g, mode, secs: settings.secs, rounds: settings.rounds, steal: settings.steal,
     teams: Array.from({ length: n }, (_, i) => ({ name: (settings.names[i] || DEFAULT_TEAMS[i]).slice(0, 18), score: 0, strikes: 0 })),
-    turn: 0, round: 1, phase: 'ready', card: null, revealed: false, log: [], endsAt: 0, wall: null, last: null, wrapped: false, shown: 0
+    turn: 0, round: 1, phase: 'ready', card: null, revealed: false, log: [], endsAt: 0, wall: null, last: null, wrapped: false, shown: 0, paused: false, pauseLeft: 0, hostTeam: null
   };
 }
 function curTeam() { return S.teams[S.turn]; }
 /* team phones: the team playing reads the clue; the next team judges it */
 const judgeTeam = () => S && S.teams.length > 1 ? (S.turn + 1) % S.teams.length : -1;
 const teamMode = () => S && (S.mode === 'teams' || S.mode === 'wall');
-const amJudge = () => role === 'team' && S && teamMode() && myTeam === judgeTeam();
-const amPlaying = () => role === 'team' && S && teamMode() && myTeam === S.turn;
+/* the host's own phone can also play for a team (S.hostTeam); otherwise it is the referee */
+const myT = () => role === 'team' ? myTeam : (role === 'host' && S && S.hostTeam != null && S.teams[S.hostTeam] ? S.hostTeam : null);
+const amJudge = () => (role === 'team' || role === 'host') && S && teamMode() && myT() != null && myT() === judgeTeam();
+const amPlaying = () => (role === 'team' || role === 'host') && S && teamMode() && myT() != null && myT() === S.turn;
+const hasPhone = i => (role === 'host' ? phones() : (S.phones || []))[i] > 0;
+/* what the host may do when it also plays for a team: its own team's jobs, plus any job whose team has no phone */
+function hostCan(a) {
+  if (role !== 'host' || !S) return false;
+  if (myT() == null || !teamMode()) return true;
+  if (teamMay(myT(), a)) return true;
+  if (a === 'got' || a === 'pass' || a === 'steal' || a === 'crev' || a === 'conn') return !hasPhone(judgeTeam());
+  if (a === 'tap') return !hasPhone(S.turn);
+  return true;
+}
+const hostPeekOk = () => myT() == null || (teamMode() && (amJudge() || (!amPlaying() && !hasPhone(judgeTeam()))));
 function teamMay(team, a) {
   if (!S || team == null || !S.teams[team]) return false;
   const judge = team === judgeTeam(), playing = team === S.turn, ph = S.phase;
+  if (a === 'hostteam' || a === 'pause' || a === 'resume') return false;
   if (a === 'buzz') return ph === 'shout';
   if (!teamMode()) return false;
   if (a === 'start') return ph === 'ready' && (playing || judge);
@@ -349,7 +422,18 @@ function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.fl
 function apply(a, d) {
   if (!S) return;
   const t = now();
+  if (S.paused && a !== 'resume' && a !== 'finish' && a !== 'pause') return;
   switch (a) {
+    case 'pause':
+      if (!S.paused && S.endsAt) { S.paused = true; S.pauseLeft = Math.max(0, S.endsAt - now()); S.endsAt = 0; }
+      break;
+    case 'resume':
+      if (S.paused) { S.paused = false; S.endsAt = now() + (S.pauseLeft || 0); S.pauseLeft = 0; }
+      break;
+    case 'hostteam': {
+      const k = +d.team; S.hostTeam = (k >= 0 && S.teams[k]) ? k : null; L.set('hostteam', S.hostTeam == null ? -1 : S.hostTeam);
+      break;
+    }
     case 'begin': if (S.phase === 'lobby') S.phase = 'ready'; break;
     case 'buzz':
       if (S.phase === 'shout' && S.buzz == null && S.teams[+d.team]) { S.buzz = +d.team; beep(1200, .25, .3); }
@@ -479,13 +563,14 @@ function act(a, d) {
 
 /* ---------- rendering ---------- */
 function teamChips(sel) {
-  return '<div class="scores">' + S.teams.map((t, i) => '<div class="sc' + (sel === i ? ' on' : '') + (myTeam === i && (role === 'screen' || role === 'team') ? ' me' : '') + '" style="--tc:' + TEAMCOL[i] + '"><span>' + esc(t.name) + (S.mode === 'potato' ? ' · ' + t.strikes + ' boom' + (t.strikes === 1 ? '' : 's') : '') + '</span><b>' + (S.mode === 'potato' ? t.strikes : t.score) + '</b></div>').join('') + '</div>';
+  return '<div class="scores">' + S.teams.map((t, i) => '<div class="sc' + (sel === i ? ' on' : '') + ((role === 'screen' || role === 'team' || role === 'host') && myT() === i && myT() != null ? ' me' : (role === 'screen' && myTeam === i ? ' me' : '')) + '" style="--tc:' + TEAMCOL[i] + '"><span>' + esc(t.name) + (S.mode === 'potato' ? ' · ' + t.strikes + ' boom' + (t.strikes === 1 ? '' : 's') : '') + '</span><b>' + (S.mode === 'potato' ? t.strikes : t.score) + '</b></div>').join('') + '</div>';
 }
 function timerHTML() { return '<div class="tm" id="tm"><i id="tmbar"></i><b id="tmnum"></b></div>'; }
 function paintTimer() {
   const bar = $('tmbar'), num = $('tmnum'); if (!bar || !S) return;
   let left = 0, total = 1;
-  if (role === 'host' || role === 'code') left = S.endsAt ? Math.max(0, S.endsAt - now()) : 0;
+  if (S.paused) left = S.pauseLeft || 0;
+  else if (role === 'host' || role === 'code') left = S.endsAt ? Math.max(0, S.endsAt - now()) : 0;
   else left = localEnds ? Math.max(0, localEnds - now()) : 0;
   total = S.phase === 'solve' ? 150000 : S.secs * 1000;
   if (S.phase === 'potato') { bar.style.width = '100%'; bar.parentNode.classList.add('fuse'); num.textContent = 'Fuse lit'; return; }
@@ -507,14 +592,14 @@ function clueHTML(g, c) {
   if (g === 'ding') return dingHTML(c.rows);
   return '';
 }
-const canSeeAnswer = () => role === 'remote' || role === 'host' || role === 'code' || amJudge();
+const canSeeAnswer = () => role === 'remote' || role === 'code' || (role === 'host' && hostPeekOk()) || amJudge();
 
 function cardBlock(opts = {}) {
   const c = S.card ? byId(S.game, S.card.id) : null;
   const ans = answerOf(S.game, c);
   const showAns = S.revealed || (canSeeAnswer() && (opts.always || peek));
   let foot = '';
-  if ((role === 'host' || role === 'code') && !S.revealed && ans && !opts.always) foot = '<button class="peek" data-hold="1">Hold to peek at the answer</button>';
+  if ((role === 'code' || (role === 'host' && hostPeekOk())) && !S.revealed && ans && !opts.always) foot = '<button class="peek" data-hold="1">Hold to peek at the answer</button>';
   if (S.game === 'gob' && c && !S.revealed && (role === 'host' || role === 'code') && 'speechSynthesis' in window) foot += '<button class="hear" data-say="1">Hint: hear it read out</button>';
   return '<div class="card c-' + S.game + '"><div class="meta"><span>' + esc(c?.cat || '') + '</span><span>Card ' + ((S.card?.n ?? 0) + 1) + '</span></div>' +
     '<div class="clue">' + clueHTML(S.game, c) + '</div>' +
@@ -544,7 +629,7 @@ function wallBlock(interactive) {
 }
 function connBlock(c) {
   const w = S.wall;
-  const judge = role === 'remote' || role === 'host' || role === 'code' || amJudge();
+  const judge = role === 'remote' || role === 'code' || amJudge() || (role === 'host' && hostCan('conn'));
   const knows = role === 'remote' || amJudge();
   const rev = w.rev || [false, false, false, false];
   const rows = [0, 1, 2, 3].map(g => {
@@ -566,7 +651,7 @@ function connBlock(c) {
 
 function liveBadge() {
   let lab = { on: 'Live link on', trying: 'Looking for the game…', none: 'Live link not available here', off: 'Not linked' }[liveState];
-  if (WEB.kind === 'host') lab = liveState === 'on' ? 'Live · room <b class="rcp">' + esc(WEB.room) + '</b>' : 'Opening room ' + esc(WEB.room) + '…';
+  if (WEB.kind === 'host') lab = WEB.hostBad ? 'This browser can’t host a room' : liveState === 'on' ? 'Live · room <b class="rcp">' + esc(WEB.room) + '</b>' : 'Opening room ' + esc(WEB.room) + '…';
   if (WEB.kind === 'guest' && WEB.pinBad && liveState === 'on') lab = 'Live (wrong PIN, player view)';
   return '<span class="pill"><i class="dot ' + (liveState === 'on' ? 'on' : liveState === 'trying' ? 'wait' : '') + '"></i>' + lab + '</span>';
 }
@@ -648,6 +733,7 @@ function joinHTML() {
   const live = '<section class="panel stack"><h3>Follow live</h3><p class="mute">Mirrors the clue, timer and scores from the device running the game. Works on any device signed in to the host’s Claude account.</p>' +
     '<div class="opts"><button class="opt" data-join="screen"><b>Player or big screen</b><small>Clues, timer and scores. No answers.</small></button><button class="opt" data-join="remote"><b>Remote with answers</b><small>For whoever’s judging. Can also tap Got it, Pass and Next.</small></button></div>' + teams + '</section>';
   const web = '<section class="panel stack"><h3>Follow live</h3><p class="mute">Type the room code shown at the top of the host’s screen.</p>' +
+    '<label class="row fld"><span>Your name<small class="mute"> optional</small></span><input id="namein" class="namein" maxlength="20" placeholder="Sophie" autocomplete="off" value="' + esc(L.get('myname', '') || '') + '"></label>' +
     '<label class="row fld"><span>Room code</span><input id="roomin" class="codein" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" value="' + esc(L.get('lastroom', '') || '') + '"></label>' +
     '<label class="row fld"><span>Remote PIN<small class="mute"> host’s phone only</small></span><input id="pinin" class="codein" maxlength="4" inputmode="numeric" placeholder="1234" autocomplete="off"></label>' +
     '<div class="opts"><button class="opt hot" data-wjoin="team"><b>Our team’s phone</b><small>One per team. You’ll judge the other team’s turns, with the answers on your screen.</small></button><button class="opt" data-wjoin="screen"><b>Just watch</b><small>Clues, timer and scores. No answers.</small></button><button class="opt" data-wjoin="remote"><b>Remote with answers</b><small>For the host’s own phone. Needs the PIN from the host’s setup screen.</small></button></div>' + teams + '</section>';
@@ -667,8 +753,9 @@ function playHTML() {
   const jt = judgeTeam(), jName = jt >= 0 ? esc(S.teams[jt].name) : '';
   const ph = role === 'host' ? phones() : (S.phones || []);
   const picker = team ? '<section class="panel stack picker"><h3>' + (S.teams[myTeam] ? 'You’re ' + esc(S.teams[myTeam].name) : 'Which team are you?') + '</h3><div class="seg">' + S.teams.map((t, i) => '<button data-myteam="' + i + '" aria-pressed="' + (myTeam === i) + '" style="--tc:' + TEAMCOL[i] + '">' + esc(t.name) + '</button>').join('') + '</div></section>' : '';
-  const mine = team && S.teams[myTeam] ? '<span class="pill mine" style="--tc:' + TEAMCOL[myTeam] + '"><i></i>' + esc(S.teams[myTeam].name) + (teamMode() && S.phase !== 'lobby' ? (playing ? ' · playing' : judging ? ' · judging' : ' · watching') : '') + '</span>' : '';
-  let top = '<div class="bar"><button class="ghost" data-nav="' + (host ? 'quit' : 'home') + '">' + (host ? 'End' : 'Leave') + '</button><h1>' + G.name + (S.mode === 'wall' ? '' : ' · ' + MODES[S.mode].name) + '</h1>' + (role === 'code' ? '' : liveBadge()) + mine + (host && S.card ? '<span class="pill">Backup code ' + backupCode() + '</span>' : '') + '</div>';
+  const mt = myT();
+  const mine = (team || host) && mt != null && S.teams[mt] ? '<span class="pill mine" style="--tc:' + TEAMCOL[mt] + '"><i></i>' + esc(S.teams[mt].name) + (teamMode() && S.phase !== 'lobby' ? (playing ? ' · playing' : judging ? ' · judging' : ' · watching') : '') + '</span>' : '';
+  let top = '<div class="bar"><button class="ghost" data-nav="' + (host ? 'quit' : 'home') + '">' + (host ? 'End' : 'Leave') + '</button><h1>' + G.name + (S.mode === 'wall' ? '' : ' · ' + MODES[S.mode].name) + '</h1>' + (role === 'code' ? '' : liveBadge()) + mine + (ctl && (S.paused || (host ? S.endsAt : localEnds > now())) ? '<button class="pill pbtn" data-act="' + (S.paused ? 'resume' : 'pause') + '">' + (S.paused ? '▶ Resume' : '❚❚ Pause') + '</button>' : '') + (host && S.card ? '<span class="pill">Backup code ' + backupCode() + '</span>' : '') + '</div>';
   const tc = S.teams[S.turn];
   let body = '';
   const turnTitle = '<div class="turnt" style="--tc:' + TEAMCOL[S.turn] + '"><i></i>' + esc(tc.name) + '</div>';
@@ -676,13 +763,23 @@ function playHTML() {
   if (team && !S.teams[myTeam]) {
     body = picker + '<p class="mute center">Pick your team to join in.</p>';
   } else if (S.phase === 'lobby') {
+    const url = (location.origin + location.pathname).replace(/^https?:\/\//, '').replace(/index\.html$/, '');
+    const code = host ? WEB.room : S.room;
+    const devs = (host ? devices() : (S.devs || []));
+    const kindTxt = d => d.kind === 'host' ? 'running the game' + (d.team != null && S.teams[d.team] ? ', plays for ' + esc(S.teams[d.team].name) : '')
+      : d.kind === 'remote' ? 'remote with answers' : d.kind === 'team' ? (d.team != null && S.teams[d.team] ? esc(S.teams[d.team].name) : 'choosing a team') : 'watching';
+    const devList = '<div class="ldevs"><h3>Joined (' + devs.length + ')</h3><ul>' + devs.map(d => '<li class="' + (d.kind === 'team' && d.team != null && S.teams[d.team] ? 'tm' : '') + '"' + (d.team != null && S.teams[d.team] ? ' style="--tc:' + TEAMCOL[d.team] + '"' : '') + '><span class="di">' + (DEVICON[d.dev] || '📱') + '</span><span class="dn">' + esc(d.kind === 'host' && host ? 'This ' + devName(d.dev) : (d.who ? d.who + ' · ' + d.dev : d.dev)) + '</span><b>' + kindTxt(d) + '</b></li>').join('') + '</ul></div>';
+    const teamsList = '<ul class="lteams">' + S.teams.map((t, i) => '<li class="' + (ph[i] ? 'in' : '') + '" style="--tc:' + TEAMCOL[i] + '"><i></i><span>' + esc(t.name) + '</span><b>' + (ph[i] ? '✓ Phone in' : 'Waiting for a phone') + '</b></li>').join('') + '</ul>';
+    const codePanel = code ? '<div class="lj"><p class="mute">Open</p><p class="lurl">' + esc(url) + '</p><p class="mute">tap Join a game, then type</p><p class="lcode">' + esc(code) + '</p></div>' : '';
     if (host) {
-      const url = (location.origin + location.pathname).replace(/^https?:\/\//, '').replace(/index\.html$/, '');
-      body = '<div class="lobby"><div class="lj"><p class="mute">Open</p><p class="lurl">' + esc(url) + '</p><p class="mute">tap Join a game, then type</p><p class="lcode">' + esc(WEB.room || '') + '</p></div>' +
-        '<ul class="lteams">' + S.teams.map((t, i) => '<li class="' + (ph[i] ? 'in' : '') + '" style="--tc:' + TEAMCOL[i] + '"><i></i><span>' + esc(t.name) + '</span><b>' + (ph[i] ? '✓ Phone in' : 'Waiting for a phone') + '</b></li>').join('') + '</ul>' +
-        '<p class="mute small center">One phone per team. A team without a phone gets judged on this screen.</p>' +
+      const plays = '<div class="hplays"><p class="small">This ' + esc(devName(devLabel())) + ' plays for</p><div class="seg"><button data-act="hostteam" data-team="-1" aria-pressed="' + (S.hostTeam == null) + '">Nobody</button>' + S.teams.map((t, i) => '<button data-act="hostteam" data-team="' + i + '" aria-pressed="' + (S.hostTeam === i) + '" style="--tc:' + TEAMCOL[i] + '">' + esc(t.name) + '</button>').join('') + '</div><p class="mute small">Pick your team if you’re playing too. This device then judges only when it’s your team’s turn to judge, and never shows you your own answers.</p></div>';
+      body = '<div class="lobby">' + codePanel + teamsList + plays + devList +
         '<div class="acts"><button class="gold big" data-act="begin">Start the game</button></div></div>';
-    } else body = picker + '<div class="ready"><h2 class="hl">You’re in</h2><p>Waiting for the host to start the game.</p></div>';
+    } else if (team) {
+      body = picker + '<div class="ready"><h2 class="hl">You’re in</h2><p>Waiting for the host to start the game.</p></div>' + devList;
+    } else {
+      body = '<div class="lobby">' + codePanel + teamsList + devList + '<p class="mute center">Waiting for the host to start the game.</p></div>';
+    }
   } else if (S.phase === 'ready') {
     const msg = S.mode === 'wall' ? 'Wall ' + S.round + ' of ' + S.rounds + '. Gather round the screen.' :
       S.mode === 'shout' ? 'Everyone plays. Shout the answer out. ' + S.rounds * 10 + ' cards.' :
@@ -696,11 +793,11 @@ function playHTML() {
       (canStart ? '<button class="gold big" data-act="start">' + (playing ? 'Start our turn' : judging ? 'Start their turn' : 'Start') + '</button>' : '<p class="mute">Waiting for ' + (teamMode() && (ph[S.turn] || ph[jt]) ? esc(tc.name) + ' or ' + jName : 'the host') + ' to start.</p>') + '</div>';
   } else if (S.phase === 'turn') {
     body = turnTitle + timerHTML() + (playing ? '<p class="you center">Read it out loud! ' + jName + ' are judging.</p>' : judging ? '<p class="you center">You’re judging. Tap Got it when they say it.</p>' : '') + cardBlock({ always: remote || judging }) +
-      ((ctl || judging) ? '<div class="acts"><button class="gold big" data-act="got">Got it</button><button class="big" data-act="pass">Pass</button></div>' : '') +
+      ((remote || judging || hostCan('got')) ? '<div class="acts"><button class="gold big" data-act="got">Got it</button><button class="big" data-act="pass">Pass</button></div>' : '') +
       '<p class="mute small center">' + S.log.filter(x => x.ok).length + ' got this turn</p>';
   } else if (S.phase === 'steal') {
     const others = S.teams.map((t, i) => i === S.turn ? '' : '<button class="big" style="--tc:' + TEAMCOL[i] + '" data-act="steal" data-team="' + i + '">' + esc(t.name) + ' stole it</button>').join('');
-    body = '<h2 class="hl center">Time’s up! Anyone steal it?</h2>' + cardBlock({ always: remote || judging }) + ((ctl || judging) ? '<div class="acts col">' + others + '<button class="big" data-act="steal" data-team="-1">No one</button></div>' : '');
+    body = '<h2 class="hl center">Time’s up! Anyone steal it?</h2>' + cardBlock({ always: remote || judging }) + ((remote || judging || hostCan('steal')) ? '<div class="acts col">' + others + '<button class="big" data-act="steal" data-team="-1">No one</button></div>' : '');
   } else if (S.phase === 'shout') {
     const bz = S.buzz != null && S.teams[S.buzz] ? '<p class="buzzed" style="--tc:' + TEAMCOL[S.buzz] + '"><i></i><b>' + esc(S.teams[S.buzz].name) + '</b> buzzed first!</p>' : '';
     if (team) {
@@ -718,7 +815,7 @@ function playHTML() {
   } else if (S.phase === 'boom') {
     body = '<div class="boom"><h2>BOOM</h2><p>Who was holding it?</p></div>' + (ctl ? '<div class="acts col">' + S.teams.map((t, i) => '<button class="big tbtn" style="--tc:' + TEAMCOL[i] + '" data-act="strike" data-team="' + i + '">' + esc(t.name) + '</button>').join('') + '</div>' : '') + cardBlock();
   } else if (S.phase === 'solve') {
-    body = (role === 'code' ? '' : turnTitle) + timerHTML() + (playing ? '<p class="you center">Your wall. Tap four tiles that go together.</p>' : '') + wallBlock(ctl || role === 'code' || playing) +
+    body = (role === 'code' ? '' : turnTitle) + timerHTML() + (playing ? '<p class="you center">Your wall. Tap four tiles that go together.</p>' : '') + wallBlock(remote || hostCan('tap') || role === 'code' || playing) +
       ((screen || (team && !playing)) ? '<p class="mute small center">' + esc(tc.name) + ' are solving on ' + (ph[S.turn] ? 'their phone' : 'the host’s screen') + '.</p>' : '');
   } else if (S.phase === 'conn') {
     body = turnTitle + wallBlock(false);
@@ -749,11 +846,13 @@ function playHTML() {
   if (role === 'code') foot += '<div class="acts"><button class="big" data-nav="cprev">Back ' + (S.game === 'wall' ? 'a wall' : 'a card') + '</button><button class="gold big" data-nav="cnext">Next ' + (S.game === 'wall' ? 'wall' : 'card') + '</button></div><p class="mute small center">Backup code mode: tap Next when the host does. Now on ' + GAMES[S.game].letter + (code.i + 1) + '</p>';
   if (team && S.teams[myTeam] && (S.phase === 'ready' || S.phase === 'between' || S.phase === 'over')) foot += '<details class="mt center small"><summary class="mute">Wrong team?</summary>' + picker + '</details>';
   if (role === 'screen' && S.teams) foot += '<div class="mt"><p class="mute small center">Tap your team to highlight it</p><div class="seg center">' + S.teams.map((t, i) => '<button data-myteam="' + i + '" aria-pressed="' + (myTeam === i) + '">' + esc(t.name) + '</button>').join('') + '</div></div>';
-  return top + '<main class="play p-' + S.phase + ' gm-' + S.game + '">' + body + '</main>' + scores + foot;
+  if (S.paused) body = '<div class="pausedv"><h2 class="hl">❚❚ Paused</h2><p>' + (S.pauseLeft ? Math.ceil(S.pauseLeft / 1000) + ' seconds left on the clock.' : '') + '</p>' +
+    (ctl ? '<button class="gold big" data-act="resume">▶ Resume</button>' : '<p class="mute">Waiting for the host to carry on.</p>') + '</div>';
+  return top + '<main class="play p-' + S.phase + (S.paused ? ' paused' : '') + ' gm-' + S.game + '">' + body + '</main>' + scores + foot;
 }
 function waitingHTML() {
   return '<div class="bar"><button class="ghost" data-nav="home">Leave</button><h1>Waiting for the game</h1>' + liveBadge() + '</div>' +
-    '<div class="ready"><h2 class="hl">Waiting…</h2><p>' + (liveState === 'none' ? 'Live linking isn’t available on this device. Go back and use the backup code from the host’s screen.' : 'Once the host starts a game, it’ll appear here by itself.') + '</p><button class="big" data-nav="join">Use a backup code instead</button></div>';
+    '<div class="ready"><h2 class="hl">Waiting…</h2><p>' + (liveState === 'none' ? 'Live linking isn’t available on this device. Go back and use the backup code from the host’s screen.' : WEB.kind === 'guest' ? stageText() : 'Once the host starts a game, it’ll appear here by itself.') + '</p><button class="big" data-nav="join">Use a backup code instead</button></div>';
 }
 
 /* ---------- hold to peek ---------- */
@@ -787,7 +886,7 @@ document.addEventListener('click', async e => {
     const rc = ($('roomin').value || '').trim().toUpperCase().replace(/[^A-Z]/g, ''), pin = ($('pinin') ? $('pinin').value : '').trim();
     if (rc.length !== 4) { $('roomin').value = ''; $('roomin').placeholder = 'Four letters'; $('roomin').focus(); return; }
     if (t.dataset.wjoin === 'remote' && !/^\d{4}$/.test(pin)) { $('pinin').value = ''; $('pinin').placeholder = 'Four-digit PIN'; $('pinin').focus(); return; }
-    L.set('lastroom', rc);
+    L.set('lastroom', rc); if ($('namein')) L.set('myname', ($('namein').value || '').trim().slice(0, 20));
     webJoin(rc, t.dataset.wjoin === 'remote' ? pin : '', t.dataset.wjoin === 'remote');
     if (t.dataset.wjoin === 'team') { role = 'team'; myTeam = null; } else role = 'screen';
     view = 'play'; render(); return;
@@ -963,7 +1062,19 @@ window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.
 .mrow{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .mrow span{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 6px;text-align:center;font:700 15px Rubik,sans-serif;color:var(--mute)}
 .lobby{display:grid;gap:16px;text-align:center}
-@media (min-width:900px){.lobby{grid-template-columns:1.25fr 1fr;align-items:center;column-gap:24px}.lobby .lj{grid-row:1 / span 3}.lobby>p,.lobby>.acts,.lobby>.lteams{grid-column:2}}
+.ldevs{background:rgba(255,255,255,.06);border-radius:16px;padding:12px 14px;text-align:left}
+.ldevs h3{margin:0 0 8px;font-size:16px}
+.ldevs ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ldevs li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06)}
+.ldevs li.tm{border-left:5px solid var(--tc)}
+.ldevs .di{font-size:18px}.ldevs .dn{flex:1;font-weight:600}.ldevs li b{font-weight:500;opacity:.75;font-size:14px;text-align:right}
+.hplays{display:grid;gap:8px;background:rgba(255,255,255,.06);border-radius:16px;padding:12px 14px}
+.hplays .seg button{border-left:6px solid var(--tc,transparent)}
+.namein{flex:none;width:150px;font-size:18px;padding:10px 12px;border-radius:12px;border:0;background:var(--card);color:#2a0b14}
+.pbtn{cursor:pointer;border:0;font:inherit;font-weight:700;color:var(--gold)}
+.pausedv{display:grid;gap:14px;justify-items:center;text-align:center;padding:40px 10px}
+.pausedv h2{font-size:clamp(36px,7vw,72px)}
+@media (min-width:900px){.lobby{grid-template-columns:1.25fr 1fr;align-items:start;column-gap:24px}.lobby .lj{grid-row:1 / span 5}.lobby>p,.lobby>.acts,.lobby>.lteams,.lobby>.ldevs,.lobby>.hplays{grid-column:2}}
 .lj{display:grid;gap:2px;background:rgba(255,255,255,.07);border-radius:22px;padding:18px 14px}
 .lurl{font:700 clamp(18px,3.2vw,34px)/1.2 Rubik,sans-serif;word-break:break-all}
 .lcode{font:900 clamp(64px,13vw,150px)/1 Rubik,sans-serif;letter-spacing:.12em;color:var(--gold);margin-top:4px}
