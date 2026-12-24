@@ -19,3 +19,7 @@ Cards come up in a random order and are remembered on the device running the gam
 ## Notes
 - Phones link through the free public PeerJS service (peerjs.com). If it's down, use the backup codes.
 - `peerjs.min.js` is PeerJS 1.5.5, MIT licence (see `LICENSE-peerjs.txt`).
+
+## Family mode
+
+On the setup screen pick **Family** instead of Teams. Everyone plays together with no teams or scores. Put the TV on as **Just watch**; the host phone is the quizmaster and taps **We got it** or **Stumped** to show the answer on the TV. The timer is optional (off, 30s or 60s). For Connecting Wall the host taps the groups as people shout, and you can carry on wall after wall.

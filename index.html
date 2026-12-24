@@ -66,9 +66,13 @@ const MODES = {
   teams: { name: 'Team turns', blurb: 'One team plays against the clock while another holds the answers.' },
   shout: { name: 'Shout it out', blurb: 'Everyone plays at once. First to shout the answer wins the point for their team.' },
   potato: { name: 'Hot potato', blurb: 'Solve it, pass it on. A hidden fuse goes off at a random moment.' },
-  wall: { name: 'Connecting Wall', blurb: 'Each team gets its own wall, then names the four connections.' }
+  wall: { name: 'Connecting Wall', blurb: 'Each team gets its own wall, then names the four connections.' },
+  family: { name: 'Family', blurb: 'Everyone plays together. The TV shows the clue and this device reveals the answer.' }
 };
 const HOWTO = {
+  'gob-family': ['Everyone plays together, no teams and no scores. Put the TV on as Just watch.', 'Read the nonsense out loud, faster and faster, until someone hears the real phrase.', 'This device is the quizmaster: tap We got it or Stumped to reveal the answer on the TV, then Next card. Hold to peek if you need to check.'],
+  'ding-family': ['Everyone plays together, no teams and no scores. Put the TV on as Just watch.', 'Shout out what the dingbat means.', 'This device is the quizmaster: tap We got it or Stumped to reveal the answer on the TV, then Next card.'],
+  'wall-family': ['Everyone solves the wall together on the TV. This device taps the tiles as people shout.', '2 minutes 30 seconds per wall. After two groups are found you get three lives.', 'Then say the four connections and tap Reveal on each one. Carry on with as many walls as you like.'],
   'gob-teams': ['The team playing reads the card out loud, over and over, faster and faster, until someone hears the real phrase.', 'Someone from another team holds the answer phone and judges. Tap Got it for each one cracked, or Pass to skip.', 'When time runs out, the other teams can steal the last card.'],
   'gob-shout': ['Everyone plays at once. The card goes up on every screen.', 'First person to shout the real phrase wins the point for their team. The host taps who got it.'],
   'gob-potato': ['Pass the phone round. Read your card out loud until you crack it, then hand it on.', 'The fuse is hidden and random. Whoever is holding it when it goes off gets a boom for their team. Fewest booms wins.'],
@@ -94,7 +98,7 @@ let room = null, db = null, hostSeen = 0, hostId = null, localEnds = 0;
 const ME = Math.random().toString(36).slice(2, 10);
 let audio = null;
 
-const settings = Object.assign({ teams: 2, names: DEFAULT_TEAMS.slice(), mode: 'teams', secs: 60, rounds: 3, steal: true, hide: false }, L.get('settings', {}));
+const settings = Object.assign({ style: 'teams', famsecs: 0, teams: 2, names: DEFAULT_TEAMS.slice(), mode: 'teams', secs: 60, rounds: 3, steal: true, hide: false }, L.get('settings', {}));
 
 /* ---------- data ---------- */
 async function loadGame(g) {
@@ -390,11 +394,13 @@ function buzz() { beep(160, .7, .35); try { navigator.vibrate && navigator.vibra
 
 /* ---------- game logic (host) ---------- */
 function newGame() {
-  const g = pick.game, mode = GAMES[g].modes.includes(settings.mode) ? settings.mode : GAMES[g].modes[0];
-  const n = Math.max(2, Math.min(4, settings.teams | 0));
+  const g = pick.game, fam = settings.style === 'family';
+  const mode = fam ? (g === 'wall' ? 'wall' : 'family') : (GAMES[g].modes.includes(settings.mode) ? settings.mode : GAMES[g].modes[0]);
+  const n = fam ? 1 : Math.max(2, Math.min(4, settings.teams | 0));
   S = {
-    hid: ME, game: g, mode, secs: settings.secs, rounds: settings.rounds, steal: settings.steal,
-    teams: Array.from({ length: n }, (_, i) => ({ name: (settings.names[i] || DEFAULT_TEAMS[i]).slice(0, 18), score: 0, strikes: 0 })),
+    hid: ME, game: g, mode, family: fam, fam: { got: 0, total: 0 },
+    secs: fam ? (settings.famsecs | 0) : settings.secs, rounds: fam ? 999 : settings.rounds, steal: fam ? false : settings.steal,
+    teams: fam ? [{ name: 'Family', score: 0, strikes: 0 }] : Array.from({ length: n }, (_, i) => ({ name: (settings.names[i] || DEFAULT_TEAMS[i]).slice(0, 18), score: 0, strikes: 0 })),
     turn: 0, round: 1, phase: 'ready', card: null, revealed: false, log: [], endsAt: 0, wall: null, last: null, wrapped: false, shown: 0, paused: false, pauseLeft: 0, hostTeam: null
   };
 }
@@ -403,7 +409,7 @@ function curTeam() { return S.teams[S.turn]; }
 const judgeTeam = () => S && S.teams.length > 1 ? (S.turn + 1) % S.teams.length : -1;
 const teamMode = () => S && (S.mode === 'teams' || S.mode === 'wall');
 /* the host's own phone can also play for a team (S.hostTeam); otherwise it is the referee */
-const myT = () => role === 'team' ? myTeam : (role === 'host' && S && S.hostTeam != null && S.teams[S.hostTeam] ? S.hostTeam : null);
+const myT = () => S && S.family ? null : role === 'team' ? myTeam : (role === 'host' && S && S.hostTeam != null && S.teams[S.hostTeam] ? S.hostTeam : null);
 const amJudge = () => (role === 'team' || role === 'host') && S && teamMode() && myT() != null && myT() === judgeTeam();
 const amPlaying = () => (role === 'team' || role === 'host') && S && teamMode() && myT() != null && myT() === S.turn;
 const hasPhone = i => (role === 'host' ? phones() : (S.phones || []))[i] > 0;
@@ -418,7 +424,7 @@ function hostCan(a) {
 }
 const hostPeekOk = () => myT() == null || (teamMode() && (amJudge() || (!amPlaying() && !hasPhone(judgeTeam()))));
 function teamMay(team, a) {
-  if (!S || team == null || !S.teams[team]) return false;
+  if (!S || S.family || team == null || !S.teams[team]) return false;
   const judge = team === judgeTeam(), playing = team === S.turn, ph = S.phase;
   if (a === 'hostteam' || a === 'pause' || a === 'resume') return false;
   if (a === 'buzz') return ph === 'shout';
@@ -459,6 +465,8 @@ function apply(a, d) {
         const tiles = []; w.groups.forEach((gr, gi) => gr.w.forEach((x, wi) => tiles.push(gi + '-' + wi)));
         S.card = c; S.wall = { tiles: shuffle(tiles), found: [], sel: [], lives: null, conn: [null, null, null, null], rev: [false, false, false, false], bad: 0 };
         S.phase = 'solve'; S.endsAt = t + 150000; S.shown++;
+      } else if (S.mode === 'family') {
+        nextCard(); S.phase = 'fam'; S.endsAt = S.secs ? t + S.secs * 1000 : 0; S.log = [];
       } else if (S.mode === 'potato') {
         nextCard(); S.phase = 'potato'; S.endsAt = t + (35 + Math.random() * 55) * 1000; S.log = [];
       } else if (S.mode === 'shout') {
@@ -466,6 +474,15 @@ function apply(a, d) {
       } else {
         nextCard(); S.phase = 'turn'; S.endsAt = t + S.secs * 1000; S.log = [];
       }
+      break;
+    case 'famgot': case 'famstump':
+      if (S.phase === 'fam') {
+        S.fam.total++; if (a === 'famgot') S.fam.got++;
+        S.log.push({ id: S.card.id, ok: a === 'famgot' }); S.revealed = true; S.phase = 'famrev'; S.endsAt = 0;
+      }
+      break;
+    case 'famnext':
+      if (S.phase === 'famrev') { nextCard(); S.phase = 'fam'; S.endsAt = S.secs ? t + S.secs * 1000 : 0; }
       break;
     case 'got':
       if (S.phase === 'turn') { curTeam().score++; S.log.push({ id: S.card.id, ok: 1 }); nextCard(); }
@@ -537,7 +554,7 @@ function apply(a, d) {
     case 'finish': S.phase = 'over'; S.endsAt = 0; break;
     case 'again': {
       const keep = S.teams.map(x => x.name), g = S.game, m = S.mode;
-      pick.game = g; settings.mode = m; newGame(); S.teams.forEach((x, i) => x.name = keep[i] || x.name);
+      pick.game = g; if (!S.family) settings.mode = m; newGame(); S.teams.forEach((x, i) => x.name = keep[i] || x.name);
       break;
     }
   }
@@ -552,6 +569,7 @@ function tick() {
       if (S.phase === 'turn') { S.phase = (S.steal && S.teams.length > 1) ? 'steal' : 'between'; if (S.phase === 'between') S.revealed = true; }
       else if (S.phase === 'shout') { S.last = { id: S.card.id, team: -1 }; S.revealed = true; S.phase = 'reveal'; }
       else if (S.phase === 'potato') { S.phase = 'boom'; S.revealed = true; }
+      else if (S.phase === 'fam') { S.fam.total++; S.log.push({ id: S.card.id, ok: false }); S.revealed = true; S.phase = 'famrev'; }
       else if (S.phase === 'solve') endWall();
       if (role === 'host') commit(); else render();
     } else if (left < 5500 && S.phase !== 'potato') {
@@ -719,8 +737,20 @@ function setupHTML() {
   const left = (DATA[g] ? DATA[g].length - (ptr(g) % DATA[g].length) : 0);
   const isWall = g === 'wall';
   const mode = G.modes.includes(settings.mode) ? settings.mode : G.modes[0];
+  const fam = settings.style === 'family';
+  const style = '<section class="panel stack"><h3>How are you playing?</h3><div class="opts">' +
+    '<button class="opt" data-set="style" data-v="teams" aria-pressed="' + !fam + '"><b>Teams</b><small>Teams play against each other for points. One phone per team.</small></button>' +
+    '<button class="opt" data-set="style" data-v="family" aria-pressed="' + fam + '"><b>Family</b><small>Everyone together, no teams or scores. The TV shows the clue, this device reveals the answer.</small></button></div></section>';
+  const how = '<details class="panel howto"><summary>How to play</summary><ul>' + (HOWTO[g + '-' + (fam ? 'family' : mode)] || []).map(x => '<li>' + x + '</li>').join('') + '</ul></details>';
+  const go = (isWeb() ? '<button class="gold big w100" data-nav="lobby">Open lobby</button><p class="center small"><button class="linkbtn" data-nav="start">or start straight away</button></p>' : '<button class="gold big w100" data-nav="start">Start ' + G.name + '</button>');
+  const roomBox = isWeb() ? '<div class="roombox"><p>The TV opens this page, taps <b>Join a game</b>, types room code <b class="rc">' + esc(myRoom().code) + '</b> and picks <b>Just watch</b>.</p></div>' : '';
+  if (fam) return '<div class="bar"><button class="ghost" data-nav="home">Back</button><h1>' + G.name + '</h1>' + liveBadge() + '</div><div class="setup">' + style +
+    (isWall ? '<section class="panel stack"><h3>Rules</h3><p class="mute small">Everyone solves each wall together. 2 minutes 30 seconds per wall, then name the connections. Play as many walls as you like.</p></section>'
+      : '<section class="panel stack"><h3>Rules</h3><div class="row"><span>Timer per card</span><div class="seg">' + [[0, 'Off'], [30, '30s'], [60, '60s']].map(([k, lab]) => '<button data-set="famsecs" data-v="' + k + '" aria-pressed="' + ((settings.famsecs | 0) === k) + '">' + lab + '</button>').join('') + '</div></div><p class="mute small">With the timer off, take as long as you like on each card.</p></section>') +
+    '<section class="panel stack"><h3>This device</h3><label class="row chk"><span>This screen is on show to everyone, so hide answers until revealed</span><input type="checkbox" id="hide" data-set="hide"' + (settings.hide ? ' checked' : '') + '></label>' + roomBox +
+    '<p class="mute small">' + (left ? left + ' fresh ' + (isWall ? 'walls' : 'cards') + ' left' : '') + '</p></section>' + how + go + '</div>';
   return '<div class="bar"><button class="ghost" data-nav="home">Back</button><h1>' + G.name + '</h1>' + liveBadge() + '</div>' +
-    '<div class="setup">' +
+    '<div class="setup">' + style +
     '<section class="panel stack"><h3>Game</h3>' + (G.modes.length > 1 ? '<div class="opts">' + modes + '</div>' : '<p class="mute">' + MODES.wall.blurb + '</p>') + '</section>' +
     '<section class="panel stack"><h3>Teams</h3><div class="seg">' + [2, 3, 4].map(k => '<button data-set="teams" data-v="' + k + '" aria-pressed="' + (n === k) + '">' + k + ' teams</button>').join('') + '</div><div class="names">' + names + '</div></section>' +
     '<section class="panel stack"><h3>Rules</h3>' +
@@ -736,9 +766,7 @@ function setupHTML() {
       ? '<div class="roombox"><p>Everyone else opens this page, taps <b>Join a game</b> and types room code <b class="rc">' + esc(myRoom().code) + '</b>.</p><p class="small">Remote PIN <b class="rc">' + esc(myRoom().pin) + '</b>, for your phone only, so keep it to yourself.</p></div>'
       : '<p class="mute small">Want answers on your phone and the clues on the telly? Start here on the telly or iPad with this ticked, then on your phone tap Join a game and choose Remote.</p>') +
     '<p class="mute small">' + (left ? left + ' fresh ' + (isWall ? 'walls' : 'cards') + ' left' : '') + '</p></section>' +
-    '<details class="panel howto"><summary>How to play</summary><ul>' + (HOWTO[g + '-' + mode] || []).map(x => '<li>' + x + '</li>').join('') + '</ul></details>' +
-    (isWeb() ? '<button class="gold big w100" data-nav="lobby">Open lobby</button><p class="center small"><button class="linkbtn" data-nav="start">or start straight away</button></p>' : '<button class="gold big w100" data-nav="start">Start ' + G.name + '</button>') +
-    '</div>';
+    how + go + '</div>';
 }
 
 function joinHTML() {
@@ -760,8 +788,9 @@ function joinHTML() {
 function playHTML() {
   if (!S) return waitingHTML();
   const G = GAMES[S.game];
-  const host = role === 'host', remote = role === 'remote', screen = role === 'screen' || role === 'code';
-  const ctl = host || remote, team = role === 'team';
+  const fam = !!S.family;
+  const host = role === 'host', remote = role === 'remote', screen = role === 'screen' || role === 'code' || (fam && role === 'team');
+  const ctl = host || remote, team = role === 'team' && !fam;
   const judging = amJudge(), playing = amPlaying(), may = a => team && teamMay(myTeam, a);
   const jt = judgeTeam(), jName = jt >= 0 ? esc(S.teams[jt].name) : '';
   const ph = role === 'host' ? phones() : (S.phones || []);
@@ -771,7 +800,9 @@ function playHTML() {
   let top = '<div class="bar"><button class="ghost" data-nav="' + (host ? 'quit' : 'home') + '">' + (host ? 'End' : 'Leave') + '</button><h1>' + G.name + (S.mode === 'wall' ? '' : ' · ' + MODES[S.mode].name) + '</h1>' + (role === 'code' ? '' : liveBadge()) + mine + (ctl && (S.paused || (host ? S.endsAt : localEnds > now())) ? '<button class="pill pbtn" data-act="' + (S.paused ? 'resume' : 'pause') + '">' + (S.paused ? '▶ Resume' : '❚❚ Pause') + '</button>' : '') + '' + '</div>';
   const tc = S.teams[S.turn];
   let body = '';
-  const turnTitle = '<div class="turnt" style="--tc:' + TEAMCOL[S.turn] + '"><i></i>' + esc(tc.name) + '</div>';
+  const turnTitle = fam ? '' : '<div class="turnt" style="--tc:' + TEAMCOL[S.turn] + '"><i></i>' + esc(tc.name) + '</div>';
+  const tally = fam ? (S.mode === 'wall' ? (S.round > 1 || S.phase === 'between' ? '<p class="mute small center">' + S.teams[0].score + ' points so far</p>' : '')
+    : (S.fam.total ? '<p class="mute small center famtally">Cracked ' + S.fam.got + ' of ' + S.fam.total + '</p>' : '')) : '';
 
   if (team && !S.teams[myTeam]) {
     body = picker + '<p class="mute center">Pick your team to join in.</p>';
@@ -780,11 +811,14 @@ function playHTML() {
     const code = host ? WEB.room : S.room;
     const devs = (host ? devices() : (S.devs || []));
     const kindTxt = d => d.kind === 'host' ? 'running the game' + (d.team != null && S.teams[d.team] ? ', plays for ' + esc(S.teams[d.team].name) : '')
-      : d.kind === 'remote' ? 'remote with answers' : d.kind === 'team' ? (d.team != null && S.teams[d.team] ? esc(S.teams[d.team].name) : 'choosing a team') : 'watching';
+      : d.kind === 'remote' ? 'remote with answers' : (d.kind === 'team' && fam) ? 'watching' : d.kind === 'team' ? (d.team != null && S.teams[d.team] ? esc(S.teams[d.team].name) : 'choosing a team') : 'watching';
     const devList = '<div class="ldevs"><h3>Joined (' + devs.length + ')</h3><ul>' + devs.map(d => '<li class="' + (d.kind === 'team' && d.team != null && S.teams[d.team] ? 'tm' : '') + '"' + (d.team != null && S.teams[d.team] ? ' style="--tc:' + TEAMCOL[d.team] + '"' : '') + '><span class="di">' + (DEVICON[d.dev] || '📱') + '</span><span class="dn">' + esc(d.kind === 'host' && host ? 'This ' + devName(d.dev) : (d.who ? d.who + ' · ' + d.dev : d.dev)) + '</span><b>' + kindTxt(d) + '</b></li>').join('') + '</ul></div>';
     const teamsList = '<ul class="lteams">' + S.teams.map((t, i) => '<li class="' + (ph[i] ? 'in' : '') + '" style="--tc:' + TEAMCOL[i] + '"><i></i><span>' + esc(t.name) + '</span><b>' + (ph[i] ? '✓ Phone in' : 'Waiting for a phone') + '</b></li>').join('') + '</ul>';
     const codePanel = code ? '<div class="lj"><p class="mute">Open</p><p class="lurl">' + esc(url) + '</p><p class="mute">tap Join a game, then type</p><p class="lcode">' + esc(code) + '</p></div>' : '';
-    if (host) {
+    if (fam) {
+      body = '<div class="lobby">' + codePanel + '<p class="center">Family game: everyone plays together. On the TV, pick <b>Just watch</b>.</p>' + devList +
+        (host ? '<div class="acts"><button class="gold big" data-act="begin">Start the game</button></div>' : '<p class="mute center">Waiting for the host to start the game.</p>') + '</div>';
+    } else if (host) {
       const plays = '<div class="hplays"><p class="small">This ' + esc(devName(devLabel())) + ' plays for</p><div class="seg"><button data-act="hostteam" data-team="-1" aria-pressed="' + (S.hostTeam == null) + '">Nobody</button>' + S.teams.map((t, i) => '<button data-act="hostteam" data-team="' + i + '" aria-pressed="' + (S.hostTeam === i) + '" style="--tc:' + TEAMCOL[i] + '">' + esc(t.name) + '</button>').join('') + '</div><p class="mute small">Pick your team if you’re playing too. This device then judges only when it’s your team’s turn to judge, and never shows you your own answers.</p></div>';
       body = '<div class="lobby">' + codePanel + teamsList + plays + devList +
         '<div class="acts"><button class="gold big" data-act="begin">Start the game</button></div></div>';
@@ -793,6 +827,18 @@ function playHTML() {
     } else {
       body = '<div class="lobby">' + codePanel + teamsList + devList + '<p class="mute center">Waiting for the host to start the game.</p></div>';
     }
+  } else if (S.phase === 'ready' && fam) {
+    const msg = S.mode === 'wall' ? 'Wall ' + S.round + '. Everyone solves it together. Shout out groups of four and ' + (ctl ? 'tap them here.' : 'the quizmaster taps them in.')
+      : 'Everyone plays together. ' + (S.secs ? S.secs + ' seconds per card. ' : 'No timer, take your time. ') + (S.game === 'gob' ? 'Read the clue out loud until someone hears it.' : 'Work out what it means.');
+    body = '<div class="ready"><h2 class="hl">' + (S.round > 1 ? 'Ready for the next one?' : 'Ready?') + '</h2><p>' + msg + '</p>' + tally +
+      (ctl ? '<button class="gold big" data-act="start">' + (S.mode === 'wall' ? 'Show the wall' : 'First card') + '</button>' : '<p class="mute">Waiting for the quizmaster to start.</p>') + '</div>';
+  } else if (S.phase === 'fam') {
+    body = (S.secs ? timerHTML() : '') + cardBlock({ always: remote }) +
+      (ctl ? '<div class="acts"><button class="gold big" data-act="famgot">We got it</button><button class="big" data-act="famstump">Stumped</button></div><p class="mute small center">Both show the answer to everyone.</p>' : '') + tally;
+  } else if (S.phase === 'famrev') {
+    const last = S.log[S.log.length - 1];
+    body = '<h2 class="hl center">' + (last && last.ok ? 'Got it!' : 'Here’s the answer') + '</h2>' + cardBlock() +
+      (ctl ? '<div class="acts"><button class="gold big" data-act="famnext">Next card</button><button class="big" data-act="finish">Finish</button></div>' : '') + tally;
   } else if (S.phase === 'ready') {
     const msg = S.mode === 'wall' ? 'Wall ' + S.round + ' of ' + S.rounds + '. Gather round the screen.' :
       S.mode === 'shout' ? 'Everyone plays. Shout the answer out. ' + S.rounds * 10 + ' cards.' :
@@ -844,7 +890,15 @@ function playHTML() {
     }
     if (S.mode === 'wall') { summary += wallBlock(false); const wc = byId('wall', S.card.id); if (wc && wc.h) summary += '<p class="herr"><b>Red herrings:</b> ' + esc(wc.h) + '</p>'; }
     const nextName = S.teams[(S.turn + 1) % S.teams.length].name;
-    body = '<div class="ready">' + (S.mode === 'potato' ? '' : turnTitle) + summary + ((ctl || may('nextturn')) ? '<button class="gold big" data-act="nextturn">' + ((S.mode === 'potato' ? S.round >= S.rounds : (S.turn + 1) % S.teams.length === 0 && S.round >= S.rounds) ? 'See the final scores' : (S.mode === 'potato' ? 'Next round' : 'Over to ' + esc(nextName))) + '</button>' : '') + '</div>';
+    if (fam) body = '<div class="ready">' + summary + '<p class="mute small">' + S.teams[0].score + ' points over ' + S.round + (S.round === 1 ? ' wall' : ' walls') + '</p>' + (ctl ? '<div class="acts"><button class="gold big" data-act="nextturn">Next wall</button><button class="big" data-act="finish">Finish</button></div>' : '') + '</div>';
+    else body = '<div class="ready">' + (S.mode === 'potato' ? '' : turnTitle) + summary + ((ctl || may('nextturn')) ? '<button class="gold big" data-act="nextturn">' + ((S.mode === 'potato' ? S.round >= S.rounds : (S.turn + 1) % S.teams.length === 0 && S.round >= S.rounds) ? 'See the final scores' : (S.mode === 'potato' ? 'Next round' : 'Over to ' + esc(nextName))) + '</button>' : '') + '</div>';
+  } else if (S.phase === 'over' && fam) {
+    const walls = S.mode === 'wall', n = walls ? S.round : S.fam.total;
+    const headline = walls ? S.teams[0].score + ' points' : S.fam.got + ' of ' + S.fam.total;
+    const sub = walls ? 'from ' + Math.max(n, 0) + (n === 1 ? ' wall' : ' walls') : (S.fam.total === 1 ? 'card cracked' : 'cards cracked');
+    const logs = walls ? '' : S.log.map(x => { const c = byId(S.game, x.id); return c ? '<li class="' + (x.ok ? 'ok' : '') + '"><span>' + (S.game === 'gob' ? esc(c.g) : '') + '</span><b>' + esc(c.a) + '</b></li>' : ''; }).join('');
+    body = '<div class="ready"><h2 class="hl">That’s a wrap!</h2><p class="big-num">' + headline + '</p><p class="mute">' + sub + '</p>' + (logs ? '<ul class="log">' + logs + '</ul>' : '') +
+      (ctl ? '<div class="acts"><button class="gold big" data-act="again">Play again</button><button class="big" data-nav="quit">Pick another game</button></div>' : '') + '</div>';
   } else if (S.phase === 'over') {
     const ranked = S.teams.map((t, i) => ({ t, i })).sort((a, b) => S.mode === 'potato' ? a.t.strikes - b.t.strikes : b.t.score - a.t.score);
     const best = S.mode === 'potato' ? ranked[0].t.strikes : ranked[0].t.score;
@@ -853,12 +907,12 @@ function playHTML() {
       '<ol class="final">' + ranked.map(x => '<li style="--tc:' + TEAMCOL[x.i] + '"><i></i><span>' + esc(x.t.name) + '</span><b>' + (S.mode === 'potato' ? x.t.strikes + ' booms' : x.t.score) + '</b></li>').join('') + '</ol>' +
       (ctl ? '<div class="acts"><button class="gold big" data-act="again">Play again</button><button class="big" data-nav="quit">Pick another game</button></div>' : '') + '</div>';
   }
-  const scores = (S.phase === 'over' || S.phase === 'lobby' || role === 'code' || (role === 'team' && !S.teams[myTeam])) ? '' : teamChips(S.mode === 'shout' || S.mode === 'potato' ? -1 : S.turn);
+  const scores = (S.family || S.phase === 'over' || S.phase === 'lobby' || role === 'code' || (role === 'team' && !S.teams[myTeam])) ? '' : teamChips(S.mode === 'shout' || S.mode === 'potato' ? -1 : S.turn);
   let foot = '';
   if (S.wrapped && host) foot += '<p class="mute small center">You’ve been through every card once, so it has started from the top again.</p>';
   if (role === 'code') foot += '<div class="codebar"><span>Next code from the host’s screen</span><input id="codein" class="codein" maxlength="5" placeholder="' + GAMES[S.game].letter + '12" autocomplete="off" autocapitalize="characters"><button class="gold" data-nav="code">Go</button></div>';
   if (team && S.teams[myTeam] && (S.phase === 'ready' || S.phase === 'between' || S.phase === 'over')) foot += '<details class="mt center small"><summary class="mute">Wrong team?</summary>' + picker + '</details>';
-  if (role === 'screen' && S.teams) foot += '<div class="mt"><p class="mute small center">Tap your team to highlight it</p><div class="seg center">' + S.teams.map((t, i) => '<button data-myteam="' + i + '" aria-pressed="' + (myTeam === i) + '">' + esc(t.name) + '</button>').join('') + '</div></div>';
+  if (role === 'screen' && S.teams && !S.family) foot += '<div class="mt"><p class="mute small center">Tap your team to highlight it</p><div class="seg center">' + S.teams.map((t, i) => '<button data-myteam="' + i + '" aria-pressed="' + (myTeam === i) + '">' + esc(t.name) + '</button>').join('') + '</div></div>';
   if (S.paused) body = '<div class="pausedv"><h2 class="hl">❚❚ Paused</h2><p>' + (S.pauseLeft ? Math.ceil(S.pauseLeft / 1000) + ' seconds left on the clock.' : '') + '</p>' +
     (ctl ? '<button class="gold big" data-act="resume">▶ Resume</button>' : '<p class="mute">Waiting for the host to carry on.</p>') + '</div>';
   return top + '<main class="play p-' + S.phase + (S.paused ? ' paused' : '') + ' gm-' + S.game + '">' + body + '</main>' + scores + foot;
